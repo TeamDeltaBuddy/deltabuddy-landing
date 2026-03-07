@@ -74,12 +74,13 @@ nav{
   display:flex;flex-direction:column;line-height:1;
 }
 .nav-logo-name{
-  font-family:var(--body);font-size:1.3rem;font-weight:700;
-  color:#fff;letter-spacing:0.01em;
+  font-family:var(--mono);font-size:1.25rem;font-weight:700;
+  color:#fff;letter-spacing:-0.01em;
+  text-shadow:0 0 20px rgba(0,255,136,0.3);
 }
 .nav-logo-line{
-  height:3px;width:100%;background:#00994d;
-  border-radius:2px;margin-top:3px;
+  height:3px;width:100%;background:linear-gradient(90deg,#00ff88,#00994d);
+  border-radius:2px;margin-top:4px;
 }
 .nav-links{display:flex;gap:2rem;list-style:none}
 .nav-links a{
@@ -101,47 +102,47 @@ nav{
 /* ── GLOBAL TICKER ────────────────────────── */
 .global-ticker{
   position:fixed;top:64px;left:0;right:0;z-index:100;
-  height:30px;
-  background:#050e14;
-  border-bottom:1px solid var(--border);
+  height:32px;
+  background:#051018;
+  border-bottom:1px solid rgba(0,255,136,0.12);
   overflow:hidden;display:flex;align-items:center;
 }
 .global-ticker-inner{
   display:flex;gap:0;
-  animation:tickerScroll 40s linear infinite;
+  animation:tickerScroll 80s linear infinite;
   white-space:nowrap;
 }
 .global-ticker-item{
-  display:inline-flex;align-items:center;gap:0.4rem;
-  padding:0 1.5rem;font-family:var(--mono);font-size:0.68rem;
-  border-right:1px solid var(--border);color:var(--text-muted);
+  display:inline-flex;align-items:center;gap:0.45rem;
+  padding:0 1.8rem;font-family:var(--mono);font-size:0.7rem;
+  border-right:1px solid rgba(255,255,255,0.07);
 }
-.global-ticker-item .g-label{color:var(--text-muted);font-weight:700;letter-spacing:0.06em}
-.global-ticker-item .g-val{color:var(--text-dim);font-weight:600}
-.global-ticker-item .g-chg{font-size:0.65rem;font-weight:700}
+.global-ticker-item .g-label{color:#94a3b8;font-weight:700;letter-spacing:0.06em}
+.global-ticker-item .g-val{color:#e2e8f0;font-weight:700}
+.global-ticker-item .g-chg{font-size:0.66rem;font-weight:700}
 
 /* ── TICKER BAR ───────────────────────────── */
 .ticker{
-  position:fixed;top:94px;left:0;right:0;z-index:99;
+  position:fixed;top:96px;left:0;right:0;z-index:99;
   height:36px;
-  background:var(--surface);
-  border-bottom:1px solid var(--border);
+  background:#061420;
+  border-bottom:1px solid rgba(0,255,136,0.15);
   overflow:hidden;display:flex;align-items:center;
 }
 .ticker-inner{
   display:flex;gap:0;
-  animation:tickerScroll 30s linear infinite;
+  animation:tickerScroll 60s linear infinite;
   white-space:nowrap;
 }
 .ticker-item{
   display:inline-flex;align-items:center;gap:0.5rem;
-  padding:0 2rem;font-family:var(--mono);font-size:0.72rem;
-  border-right:1px solid var(--border);
+  padding:0 2rem;font-family:var(--mono);font-size:0.74rem;
+  border-right:1px solid rgba(255,255,255,0.07);
 }
-.ticker-label{color:var(--text-muted);font-weight:700;letter-spacing:0.06em}
-.ticker-val{color:var(--text);font-weight:700}
+.ticker-label{color:#94a3b8;font-weight:700;letter-spacing:0.06em}
+.ticker-val{color:#f1f5f9;font-weight:800}
 .ticker-chg{font-size:0.68rem;font-weight:700}
-.up{color:var(--green)}.down{color:var(--red)}
+.up{color:#00ff88}.down{color:#f87171}
 @keyframes tickerScroll{
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}
@@ -1210,23 +1211,28 @@ footer{
         <polygon points="14,9 21,24 7,24" fill="#050a0e"/>
         <polygon points="14,9 21,24 7,24" fill="none" stroke="#00994d" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
       </svg>
-      <span style="color:#fff;font-weight:700;font-size:0.95rem">DeltaBuddy</span>
+      <span style="color:#fff;font-weight:700;font-size:1rem;font-family:'Space Mono',monospace;letter-spacing:-0.01em;text-shadow:0 0 15px rgba(0,255,136,0.25)">DeltaBuddy</span>
     </div><br/>
     Options Intelligence for Indian Traders<br/>
-    Data sourced directly from NSE India.
+    Data sourced directly from NSE India.<br/>
+    <span style="margin-top:0.4rem;display:inline-block">
+      📧 <a href="/cdn-cgi/l/email-protection#b6c5c3c6c6d9c4c2f6d2d3dac2d7d4c3d2d2cf98d5d9db" style="color:#00994d;text-decoration:none"><span class="__cf_email__" data-cfemail="afdcdadfdfc0dddbefcbcac3dbcecddacbcbd681ccc0c2">[email&#160;protected]</span></a> &nbsp;|&nbsp;
+      📍 India
+    </span>
   </div>
   <div class="footer-links">
     <a href="https://app.deltabuddy.com">App</a>
-    <a href="https://app.deltabuddy.com#privacy">Privacy</a>
-    <a href="https://app.deltabuddy.com#terms">Terms</a>
-    <a href="https://wa.me/917506218502">Support</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/refund.html">Refund Policy</a>
+    <a href="/cdn-cgi/l/email-protection#36454346465944427652535a4257544352524f1855595b">Contact</a>
   </div>
   <div class="disclaimer">
     ⚠️ DeltaBuddy is a market data analytics tool. It does not provide investment advice. All information is for educational purposes only. Options trading involves significant risk of loss. Past performance does not guarantee future results. Not SEBI registered. Please consult a qualified financial advisor before trading.
   </div>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // Animate numbers on scroll
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(e => {
@@ -1256,14 +1262,4 @@ const statsObserver = new IntersectionObserver((entries) => {
     if (e.isIntersecting) {
       const nums = e.target.querySelectorAll('.stat-num');
       const targets = [15, 200, 5, 90];
-      const suffixes = ['+', '+', 's', ''];
-      nums.forEach((n, i) => animateNum(n, targets[i], '', suffixes[i]));
-      statsObserver.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.5 });
-const statsBar = document.querySelector('.stats-inner');
-if (statsBar) statsObserver.observe(statsBar);
-</script>
-</body>
-</html>
+      const suffixes = ['+', '+
