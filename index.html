@@ -35,6 +35,7 @@ html{scroll-behavior:smooth}
 body{
   background:var(--bg);color:var(--text);
   font-family:var(--font);overflow-x:hidden;
+  word-wrap:break-word;overflow-wrap:break-word;
 }
 
 /* Ambient */
@@ -96,7 +97,7 @@ nav{
 }
 
 .hero h1{
-  font-family:var(--head);font-size:clamp(2.4rem,6vw,4rem);
+  font-family:var(--head);font-size:3rem;
   font-weight:800;line-height:1.1;letter-spacing:-0.03em;
   margin-bottom:1.5rem;animation:fadeUp 0.7s ease;
 }
@@ -104,7 +105,7 @@ nav{
 .hero h1 .dim{color:var(--dim)}
 
 .hero-sub{
-  font-size:clamp(1rem,2.5vw,1.15rem);color:var(--dim);
+  font-size:1.05rem;color:var(--dim);
   line-height:1.7;max-width:560px;margin:0 auto 2.5rem;
   animation:fadeUp 0.8s ease;
 }
@@ -132,7 +133,7 @@ nav{
 
 /* Hero stats */
 .hero-stats{
-  display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;
+  display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;
   animation:fadeUp 1s ease;
 }
 .hs{text-align:center}
@@ -165,7 +166,7 @@ nav{
 
 /* ── SECTION ──────────────────────────────────────────── */
 section{position:relative;z-index:1;padding:5rem 1.5rem}
-.container{max-width:1000px;margin:0 auto}
+.container{max-width:1000px;margin:0 auto;padding:0 0.5rem}
 
 .sec-label{
   font-size:0.65rem;font-weight:800;text-transform:uppercase;
@@ -174,7 +175,7 @@ section{position:relative;z-index:1;padding:5rem 1.5rem}
 }
 .sec-label::after{content:'';flex:1;height:1px;background:rgba(0,255,136,0.2)}
 h2.sec-title{
-  font-family:var(--head);font-size:clamp(1.8rem,4vw,2.6rem);
+  font-family:var(--head);font-size:2.2rem;
   font-weight:800;letter-spacing:-0.02em;line-height:1.15;
   margin-bottom:1rem;
 }
@@ -209,7 +210,7 @@ h2.sec-title{
   font-size:1.3rem;margin-bottom:1rem;
 }
 .feat-title{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:0.4rem}
-.feat-desc{font-size:0.82rem;color:var(--dim);line-height:1.6}
+.feat-desc{font-size:0.82rem;color:var(--dim);line-height:1.6;word-wrap:break-word}
 .feat-tag{
   display:inline-block;margin-top:0.75rem;
   font-size:0.65rem;font-weight:700;text-transform:uppercase;
@@ -274,7 +275,7 @@ h2.sec-title{
   background:var(--acc);color:#000;padding:2px 8px;border-radius:99px;
 }
 .plan-name{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:0.5rem;color:var(--dim)}
-.plan-price{font-family:var(--mono);font-size:2.5rem;font-weight:800;color:var(--text);margin-bottom:0.25rem}
+.plan-price{font-family:var(--mono);font-size:2.2rem;font-weight:800;color:var(--text);margin-bottom:0.25rem;white-space:nowrap}
 .plan-price span{font-size:1rem;color:var(--dim);font-weight:400}
 .plan-period{font-size:0.78rem;color:var(--muted);margin-bottom:1.5rem}
 .plan-features{list-style:none;text-align:left;margin-bottom:1.5rem}
@@ -321,7 +322,7 @@ h2.sec-title{
   border:1px solid rgba(0,255,136,0.15);border-radius:20px;
   padding:4rem 2rem;text-align:center;
 }
-.cta-section h2{font-family:var(--head);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem}
+.cta-section h2{font-family:var(--head);font-size:2.2rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem}
 .cta-section p{font-size:1rem;color:var(--dim);max-width:480px;margin:0 auto 2rem;line-height:1.7}
 
 /* ── FOOTER ──────────────────────────────────────────── */
@@ -387,11 +388,26 @@ footer{
   .dalio-card{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
   nav .nav-links{display:none}
-  .footer-grid{grid-template-columns:1fr}
+  .hero h1{font-size:2rem}
+  .hero-sub{font-size:0.95rem}
+  h2.sec-title{font-size:1.6rem}
+  section{padding:3rem 1.25rem}
+  .hero{padding:5rem 1.25rem 3rem}
+  .hero-stats{gap:1.5rem}
+  .hs .num{font-size:1.2rem}
+  .steps{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:480px){
   .footer-grid{grid-template-columns:1fr}
   .footer-bottom{flex-direction:column;text-align:center}
+  .hero h1{font-size:1.7rem}
+  .steps{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(2,1fr);display:grid;gap:1rem}
+  .pricing-grid{grid-template-columns:1fr}
+  .hero-ctas{flex-direction:column;align-items:center}
+  .btn-primary,.btn-ghost{width:100%;text-align:center}
+  nav{padding:0 1rem}
+  .cta-section{padding:2.5rem 1.25rem}
 }
 </style>
 </head>
@@ -698,7 +714,7 @@ footer{
       <p>Join Indian retail traders who are done competing blind. It's free to start.</p>
       <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
         <a href="https://app.deltabuddy.com" class="btn-primary">Launch DeltaBuddy Free →</a>
-        <a href="mailto:contact@deltabuddy.com" class="btn-ghost">Talk to us</a>
+        <a href="/cdn-cgi/l/email-protection#44272b2a30252730042021283025263120203d6a272b29" class="btn-ghost">Talk to us</a>
       </div>
     </div>
   </div>
@@ -714,15 +730,15 @@ footer{
       <div class="footer-contact">
         <div class="fc-item">
           <span class="icon">📧</span>
-          <a href="mailto:contact@deltabuddy.com">contact@deltabuddy.com</a>
+          <a href="/cdn-cgi/l/email-protection#6d0e0203190c0e192d090801190c0f18090914430e0200"><span class="__cf_email__" data-cfemail="beddd1d0cadfddcafedadbd2cadfdccbdadac790ddd1d3">[email&#160;protected]</span></a>
         </div>
         <div class="fc-item">
           <span class="icon">🛠️</span>
-          <a href="mailto:support@deltabuddy.com">support@deltabuddy.com</a>
+          <a href="/cdn-cgi/l/email-protection#16656366667964625672737a6277746372726f3875797b"><span class="__cf_email__" data-cfemail="becdcbceced1cccafedadbd2cadfdccbdadac790ddd1d3">[email&#160;protected]</span></a>
         </div>
         <div class="fc-item">
           <span class="icon">⚖️</span>
-          <a href="mailto:legal@deltabuddy.com">legal@deltabuddy.com</a>
+          <a href="/cdn-cgi/l/email-protection#7a161f1d1b163a1e1f160e1b180f1e1e0354191517"><span class="__cf_email__" data-cfemail="e38f8684828fa387868f9782819687879acd808c8e">[email&#160;protected]</span></a>
         </div>
         <div class="fc-item">
           <span class="icon">📱</span>
@@ -767,7 +783,7 @@ footer{
       <ul class="footer-links">
         <li><a href="#">About</a></li>
         <li><a href="#">Blog</a></li>
-        <li><a href="mailto:contact@deltabuddy.com">Contact</a></li>
+        <li><a href="/cdn-cgi/l/email-protection#593a36372d383a2d193d3c352d383b2c3d3d20773a3634">Contact</a></li>
         <li><a href="#">Privacy Policy</a></li>
         <li><a href="#">Terms of Use</a></li>
       </ul>
@@ -783,10 +799,4 @@ footer{
     </div>
   </div>
 
-  <div class="footer-disclaimer">
-    ⚠️ <strong>Disclaimer:</strong> DeltaBuddy is an educational and analytical tool only. Nothing on this platform constitutes financial advice, investment advice, or a recommendation to buy or sell any security. Options trading involves substantial risk of loss. Past performance is not indicative of future results. Please consult a SEBI-registered investment advisor before trading. DeltaBuddy is not responsible for any trading losses incurred by users.
-  </div>
-</footer>
-
-</body>
-</html>
+  <div class="footer-dis
