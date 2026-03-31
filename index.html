@@ -3,1263 +3,790 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>DeltaBuddy — Options Intelligence for Indian Traders</title>
-<meta name="description" content="GEX analysis, live option chain, AI market intelligence and portfolio sync for NSE F&O traders. Know where the market makers are positioned."/>
+<title>DeltaBuddy — Intelligence for Indian F&O Traders</title>
+<meta name="description" content="The only tool that tells Indian retail traders what institutions already know. Live option chain, AI morning brief, regime detection, FII signals."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
 :root{
-  --black:#050a0e;
-  --dark:#080f14;
-  --surface:#0d1821;
-  --panel:#111c26;
-  --border:#1a2d3f;
-  --border-bright:#1e3a4f;
-  --green:#00ff88;
-  --green-dim:#00cc6a;
-  --green-muted:rgba(0,255,136,0.12);
-  --orange:#ff6b2b;
-  --orange-dim:rgba(255,107,43,0.15);
-  --blue:#38bdf8;
-  --yellow:#fbbf24;
-  --red:#f87171;
-  --text:#e2eaf2;
-  --text-dim:#7a9ab5;
-  --text-muted:#3d5a70;
-  --mono:'Space Mono',monospace;
-  --display:'Barlow Condensed',sans-serif;
-  --body:'Barlow',sans-serif;
+  --bg:     #020810;
+  --card:   #070f1c;
+  --surf:   #0b1628;
+  --border: rgba(255,255,255,0.07);
+  --acc:    #00ff88;
+  --acc-d:  rgba(0,255,136,0.08);
+  --acc-g:  rgba(0,255,136,0.15);
+  --red:    #f87171;
+  --amber:  #fbbf24;
+  --blue:   #60a5fa;
+  --purple: #a78bfa;
+  --green:  #4ade80;
+  --text:   #e2e8f0;
+  --dim:    #94a3b8;
+  --muted:  #475569;
+  --font:   'Inter',sans-serif;
+  --head:   'Syne',sans-serif;
+  --mono:   'JetBrains Mono',monospace;
 }
 
 html{scroll-behavior:smooth}
 body{
-  background:var(--black);
-  color:var(--text);
-  font-family:var(--body);
-  font-size:16px;
-  line-height:1.6;
-  overflow-x:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:var(--font);overflow-x:hidden;
 }
 
-/* ── GRID OVERLAY ─────────────────────────── */
+/* Ambient */
 body::before{
-  content:'';
-  position:fixed;inset:0;
-  background-image:
-    linear-gradient(rgba(0,255,136,0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,255,136,0.015) 1px, transparent 1px);
-  background-size:60px 60px;
-  pointer-events:none;z-index:0;
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% -5%, rgba(0,255,136,0.05) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 90% 110%,rgba(96,165,250,0.04) 0%,transparent 65%);
 }
 
-/* ── NAV ──────────────────────────────────── */
+/* ── NAV ─────────────────────────────────────────────── */
 nav{
   position:fixed;top:0;left:0;right:0;z-index:100;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 2rem;height:64px;
-  background:rgba(5,10,14,0.92);
-  backdrop-filter:blur(12px);
+  background:rgba(2,8,16,0.92);backdrop-filter:blur(20px);
   border-bottom:1px solid var(--border);
+  height:60px;padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
 }
 .nav-logo{
-  display:inline-flex;align-items:center;gap:0.55rem;
-  text-decoration:none;
+  font-family:var(--head);font-weight:800;font-size:1.15rem;
+  letter-spacing:-0.02em;display:flex;align-items:center;gap:0.2rem;
+  text-decoration:none;color:var(--text);
 }
-.nav-logo-icon{
-  width:36px;height:36px;flex-shrink:0;
+.nav-logo .d{color:var(--acc);font-size:1.3rem}
+.nav-links{display:flex;gap:0.25rem;align-items:center}
+.nl{
+  padding:0.3rem 0.85rem;border-radius:99px;
+  color:var(--dim);font-size:0.82rem;font-weight:500;
+  text-decoration:none;transition:all 0.15s;
 }
-.nav-logo-text{
-  display:flex;flex-direction:column;line-height:1;
+.nl:hover{color:var(--text);background:var(--surf)}
+.cta-nav{
+  background:var(--acc);color:#000;border:none;border-radius:8px;
+  padding:0.4rem 1.25rem;font-weight:800;font-size:0.82rem;
+  cursor:pointer;font-family:var(--head);letter-spacing:0.02em;
+  text-decoration:none;transition:opacity 0.2s;
 }
-.nav-logo-name{
-  font-family:var(--mono);font-size:1.6rem;font-weight:700;
-  color:#fff;letter-spacing:-0.01em;
-  text-shadow:0 0 20px rgba(0,255,136,0.3);
-}
-.nav-logo-line{
-  height:3px;width:100%;background:linear-gradient(90deg,#00ff88,#00994d);
-  border-radius:2px;margin-top:4px;
-}
-.nav-links{display:flex;gap:2rem;list-style:none}
-.nav-links a{
-  color:var(--text-dim);text-decoration:none;
-  font-size:1rem;font-weight:600;
-  transition:color 0.2s;letter-spacing:0.02em;
-}
-.nav-links a:hover{color:var(--green)}
-.nav-cta{
-  background:var(--green);color:#000;
-  padding:0.55rem 1.4rem;border-radius:6px;
-  font-weight:700;font-size:1rem;
-  text-decoration:none;font-family:var(--mono);
-  transition:opacity 0.2s;
-}
-.nav-cta:hover{opacity:0.85}
+.cta-nav:hover{opacity:0.85}
 
-
-/* ── GLOBAL TICKER ────────────────────────── */
-.global-ticker{
-  position:fixed;top:64px;left:0;right:0;z-index:100;
-  height:32px;
-  background:#051018;
-  border-bottom:1px solid rgba(0,255,136,0.12);
-  overflow:hidden;display:flex;align-items:center;
-}
-.global-ticker-inner{
-  display:flex;gap:0;
-  animation:tickerScroll 80s linear infinite;
-  white-space:nowrap;
-}
-.global-ticker-item{
-  display:inline-flex;align-items:center;gap:0.45rem;
-  padding:0 1.8rem;font-family:var(--mono);font-size:0.7rem;
-  border-right:1px solid rgba(255,255,255,0.07);
-}
-.global-ticker-item .g-label{color:#94a3b8;font-weight:700;letter-spacing:0.06em}
-.global-ticker-item .g-val{color:#e2e8f0;font-weight:700}
-.global-ticker-item .g-chg{font-size:0.66rem;font-weight:700}
-
-/* ── TICKER BAR ───────────────────────────── */
-.ticker{
-  position:fixed;top:96px;left:0;right:0;z-index:99;
-  height:36px;
-  background:#061420;
-  border-bottom:1px solid rgba(0,255,136,0.15);
-  overflow:hidden;display:flex;align-items:center;
-}
-.ticker-inner{
-  display:flex;gap:0;
-  animation:tickerScroll 60s linear infinite;
-  white-space:nowrap;
-}
-.ticker-item{
-  display:inline-flex;align-items:center;gap:0.5rem;
-  padding:0 2rem;font-family:var(--mono);font-size:0.74rem;
-  border-right:1px solid rgba(255,255,255,0.07);
-}
-.ticker-label{color:#94a3b8;font-weight:700;letter-spacing:0.06em}
-.ticker-val{color:#f1f5f9;font-weight:800}
-.ticker-chg{font-size:0.68rem;font-weight:700}
-.up{color:#00ff88}.down{color:#f87171}
-@keyframes tickerScroll{
-  0%{transform:translateX(0)}
-  100%{transform:translateX(-50%)}
-}
-
-/* ── HERO ─────────────────────────────────── */
+/* ── HERO ─────────────────────────────────────────────── */
 .hero{
-  min-height:100vh;
-  padding:190px 2rem 80px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:4rem;
-  align-items:center;
-  max-width:1280px;margin:0 auto;
   position:relative;z-index:1;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:6rem 1.5rem 4rem;
 }
-.hero-eyebrow{
-  font-family:var(--mono);font-size:0.72rem;font-weight:700;
-  color:var(--green);letter-spacing:0.18em;text-transform:uppercase;
-  margin-bottom:1.25rem;
-  display:flex;align-items:center;gap:0.75rem;
+.hero-inner{max-width:760px}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--acc-d);border:1px solid rgba(0,255,136,0.2);
+  border-radius:99px;padding:0.35rem 1rem;
+  font-family:var(--mono);font-size:0.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.1em;color:var(--acc);
+  margin-bottom:2rem;animation:fadeUp 0.6s ease;
 }
-.hero-eyebrow::before{
-  content:'';display:block;width:24px;height:1px;background:var(--green);
+.hero-badge .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--acc);
+  animation:pulse 1.5s ease infinite;
 }
+
 .hero h1{
-  font-family:var(--display);font-size:clamp(3rem,5vw,5.5rem);
-  font-weight:900;line-height:0.95;letter-spacing:-0.01em;
-  color:#fff;margin-bottom:1.5rem;
+  font-family:var(--head);font-size:clamp(2.4rem,6vw,4rem);
+  font-weight:800;line-height:1.1;letter-spacing:-0.03em;
+  margin-bottom:1.5rem;animation:fadeUp 0.7s ease;
 }
-.hero h1 .accent{color:var(--green)}
-.hero h1 .dim{color:var(--text-dim)}
+.hero h1 .acc{color:var(--acc)}
+.hero h1 .dim{color:var(--dim)}
+
 .hero-sub{
-  font-size:1.05rem;color:var(--text-dim);line-height:1.75;
-  max-width:480px;margin-bottom:2.5rem;
+  font-size:clamp(1rem,2.5vw,1.15rem);color:var(--dim);
+  line-height:1.7;max-width:560px;margin:0 auto 2.5rem;
+  animation:fadeUp 0.8s ease;
 }
-.hero-sub strong{color:var(--text);font-weight:600}
-.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.hero-sub strong{color:var(--text)}
+
+.hero-ctas{
+  display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;
+  margin-bottom:3rem;animation:fadeUp 0.9s ease;
+}
 .btn-primary{
-  background:var(--green);color:#000;
-  padding:0.875rem 2rem;border-radius:8px;
-  font-weight:800;font-size:1rem;
-  text-decoration:none;font-family:var(--display);
-  letter-spacing:0.02em;font-size:1.05rem;
-  transition:all 0.2s;display:inline-block;
+  background:var(--acc);color:#000;border:none;border-radius:10px;
+  padding:0.85rem 2rem;font-weight:800;font-size:0.95rem;
+  cursor:pointer;font-family:var(--head);letter-spacing:0.02em;
+  text-decoration:none;transition:all 0.2s;display:inline-block;
 }
-.btn-primary:hover{background:#00e67a;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,136,0.25)}
-.btn-secondary{
-  border:1px solid var(--border-bright);color:var(--text-dim);
-  padding:0.875rem 2rem;border-radius:8px;
-  font-weight:600;font-size:1rem;
-  text-decoration:none;
-  transition:all 0.2s;display:inline-block;
+.btn-primary:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:0.85rem 2rem;font-weight:600;font-size:0.95rem;
+  cursor:pointer;font-family:var(--font);
+  text-decoration:none;transition:all 0.2s;display:inline-block;
 }
-.btn-secondary:hover{border-color:var(--green);color:var(--green)}
-.hero-note{
-  font-size:0.78rem;color:var(--text-muted);
-  font-family:var(--mono);margin-top:1rem;
-}
+.btn-ghost:hover{border-color:var(--border);background:var(--surf)}
 
-/* ── TERMINAL CARD ────────────────────────── */
-.terminal{
-  background:var(--surface);
-  border:1px solid var(--border-bright);
-  border-radius:12px;
-  overflow:hidden;
-  box-shadow:0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
-  position:relative;
+/* Hero stats */
+.hero-stats{
+  display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 1s ease;
 }
-.terminal::before{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(ellipse at 70% 0%, rgba(0,255,136,0.06) 0%, transparent 60%);
-  pointer-events:none;
+.hs{text-align:center}
+.hs .num{
+  font-family:var(--mono);font-size:1.6rem;font-weight:800;
+  color:var(--acc);display:block;
 }
-.terminal-bar{
+.hs .label{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;text-transform:uppercase;letter-spacing:0.07em}
+
+/* ── MARQUEE TICKER ────────────────────────────────────── */
+.ticker-bar{
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:rgba(7,15,28,0.8);padding:0.65rem 0;
+  overflow:hidden;white-space:nowrap;position:relative;z-index:1;
+}
+.ticker-track{
+  display:inline-flex;gap:3rem;
+  animation:marquee 30s linear infinite;
+}
+.ticker-track:hover{animation-play-state:paused}
+.ti{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  font-family:var(--mono);font-size:0.78rem;
+}
+.ti .name{color:var(--muted);font-weight:600}
+.ti .val{color:var(--text);font-weight:700}
+.ti .up{color:var(--green)}
+.ti .dn{color:var(--red)}
+.ti .am{color:var(--amber)}
+
+/* ── SECTION ──────────────────────────────────────────── */
+section{position:relative;z-index:1;padding:5rem 1.5rem}
+.container{max-width:1000px;margin:0 auto}
+
+.sec-label{
+  font-size:0.65rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:0.12em;color:var(--acc);margin-bottom:0.75rem;
   display:flex;align-items:center;gap:0.5rem;
-  padding:0.75rem 1rem;
-  background:var(--panel);
-  border-bottom:1px solid var(--border);
 }
-.dot{width:10px;height:10px;border-radius:50%}
-.dot-r{background:#f87171}.dot-y{background:#fbbf24}.dot-g{background:#4ade80}
-.terminal-title{
-  font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);
-  margin-left:0.5rem;letter-spacing:0.06em;
-}
-.terminal-body{padding:1.25rem;font-family:var(--mono);font-size:0.78rem}
-
-/* GEX MINI */
-.gex-header{
-  display:flex;justify-content:space-between;align-items:center;
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(0,255,136,0.2)}
+h2.sec-title{
+  font-family:var(--head);font-size:clamp(1.8rem,4vw,2.6rem);
+  font-weight:800;letter-spacing:-0.02em;line-height:1.15;
   margin-bottom:1rem;
 }
-.gex-title{color:var(--green);font-weight:700;font-size:0.8rem;letter-spacing:0.1em}
-.regime-pill{
-  background:rgba(0,255,136,0.12);color:var(--green);
-  padding:2px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;
-  border:1px solid rgba(0,255,136,0.25);
-}
-.gex-metrics{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem}
-.metric{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:8px;padding:0.6rem 0.75rem;
-}
-.metric-label{color:var(--text-muted);font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px}
-.metric-val{color:var(--text);font-weight:700;font-size:0.9rem}
-.metric-val.green{color:var(--green)}
-.metric-val.orange{color:var(--orange)}
-.metric-val.blue{color:var(--blue)}
-.metric-val.yellow{color:var(--yellow)}
+.sec-sub{font-size:1rem;color:var(--dim);line-height:1.7;max-width:560px;margin-bottom:3rem}
 
-.oi-bar-row{
-  display:grid;grid-template-columns:56px 1fr 56px;
-  align-items:center;gap:0.5rem;
-  margin-bottom:6px;font-size:0.68rem;
+/* ── PROBLEM SECTION ──────────────────────────────────── */
+.problem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.prob-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.5rem;position:relative;overflow:hidden;
 }
-.oi-label{text-align:right;color:var(--text-dim)}
-.oi-label.atm{color:var(--green);font-weight:700}
-.bar-track{
-  display:flex;height:14px;border-radius:3px;overflow:hidden;
-  background:var(--panel);border:1px solid var(--border);
-}
-.bar-ce{background:rgba(56,189,248,0.6);height:100%}
-.bar-pe{background:rgba(248,113,113,0.6);height:100%;margin-left:auto}
-.oi-oi{color:var(--text-muted);font-size:0.62rem}
-
-.chain-header{
-  display:grid;
-  grid-template-columns:60px 1fr 48px 48px 48px 1fr 60px;
-  gap:0.25rem;font-size:0.62rem;color:var(--text-muted);
-  text-transform:uppercase;letter-spacing:0.06em;
-  padding:0 0.25rem;margin-bottom:0.4rem;
-  border-bottom:1px solid var(--border);padding-bottom:0.4rem;
-}
-.chain-row{
-  display:grid;
-  grid-template-columns:60px 1fr 48px 48px 48px 1fr 60px;
-  gap:0.25rem;font-size:0.7rem;
-  padding:0.3rem 0.25rem;border-radius:4px;
-  transition:background 0.15s;
-}
-.chain-row.atm{background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.15)}
-.chain-row:not(.atm):hover{background:var(--panel)}
-.cell-right{text-align:right}
-.cell-center{text-align:center;color:var(--text-dim)}
-.cell-strike{text-align:center;color:var(--green);font-weight:700}
-.cell-strike.atm{color:var(--green)}
-.ce-oi{color:var(--blue)}.pe-oi{color:var(--red)}
-.ce-ltp{color:var(--text)}.pe-ltp{color:var(--text)}
-.iv-val{color:var(--text-dim);font-size:0.65rem}
-
-/* ── STATS BAR ────────────────────────────── */
-.stats-bar{
-  background:var(--surface);
-  border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-  padding:2rem;
-  position:relative;z-index:1;
-}
-.stats-inner{
-  max-width:1280px;margin:0 auto;
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:0;
-}
-.stat{
-  text-align:center;padding:1rem 2rem;
-  border-right:1px solid var(--border);
-}
-.stat:last-child{border-right:none}
-.stat-num{
-  font-family:var(--display);font-size:2.75rem;font-weight:900;
-  color:#fff;line-height:1;margin-bottom:0.25rem;
-}
-.stat-num span{color:var(--green)}
-.stat-label{
-  font-size:0.82rem;color:var(--text-muted);
-  font-family:var(--mono);letter-spacing:0.06em;
-}
-
-/* ── SECTION ──────────────────────────────── */
-section{position:relative;z-index:1}
-.section-inner{max-width:1280px;margin:0 auto;padding:6rem 2rem}
-.section-eyebrow{
-  font-family:var(--mono);font-size:0.72rem;font-weight:700;
-  color:var(--green);letter-spacing:0.18em;text-transform:uppercase;
-  margin-bottom:0.75rem;
-}
-.section-title{
-  font-family:var(--display);font-size:clamp(2rem,4vw,3.5rem);
-  font-weight:900;line-height:1;color:#fff;margin-bottom:1rem;
-}
-.section-title .accent{color:var(--green)}
-.section-sub{
-  font-size:1.05rem;color:var(--text-dim);max-width:560px;line-height:1.7;
-}
-
-/* ── PROBLEM SECTION ──────────────────────── */
-.problem-grid{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:4rem;align-items:center;
-}
-.problem-list{margin-top:2.5rem;display:flex;flex-direction:column;gap:1.25rem}
-.problem-item{
-  display:flex;gap:1rem;align-items:flex-start;
-}
-.problem-icon{
-  flex-shrink:0;width:40px;height:40px;border-radius:8px;
-  background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:1.1rem;
-}
-.problem-text h4{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:0.2rem}
-.problem-text p{font-size:0.85rem;color:var(--text-dim);line-height:1.6}
-
-.solution-card{
-  background:var(--surface);border:1px solid var(--border-bright);
-  border-radius:16px;padding:2rem;
-  box-shadow:0 24px 60px rgba(0,0,0,0.4);
-  position:relative;overflow:hidden;
-}
-.solution-card::before{
+.prob-card::before{
   content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--green),var(--blue),var(--orange));
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
 }
-.solution-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:0.75rem 0;border-bottom:1px solid var(--border);
-  font-family:var(--mono);font-size:0.8rem;
-}
-.solution-row:last-child{border-bottom:none}
-.sol-label{color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em}
-.sol-val{color:var(--green);font-weight:700}
-.sol-val.orange{color:var(--orange)}
-.sol-val.blue{color:var(--blue)}
-.sol-val.yellow{color:var(--yellow)}
+.prob-icon{font-size:1.8rem;margin-bottom:0.75rem}
+.prob-title{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:0.4rem}
+.prob-desc{font-size:0.82rem;color:var(--dim);line-height:1.6}
 
-/* ── FEATURES ─────────────────────────────── */
-.features-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:1.5rem;margin-top:3.5rem;
+/* ── FEATURES SECTION ─────────────────────────────────── */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.feat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.5rem;transition:border-color 0.2s,transform 0.2s;
+  cursor:default;
 }
-.feature-card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:12px;padding:1.75rem;
-  position:relative;overflow:hidden;
-  transition:border-color 0.25s, transform 0.25s;
-}
-.feature-card:hover{
-  border-color:var(--border-bright);
-  transform:translateY(-2px);
-}
-.feature-card::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--green),transparent);
-  opacity:0;transition:opacity 0.25s;
-}
-.feature-card:hover::after{opacity:1}
-.feature-icon{
-  width:44px;height:44px;border-radius:10px;
+.feat-card:hover{border-color:rgba(0,255,136,0.25);transform:translateY(-2px)}
+.feat-card.highlight{border-color:rgba(0,255,136,0.2);background:linear-gradient(135deg,rgba(0,255,136,0.04),var(--card))}
+.feat-icon{
+  width:42px;height:42px;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
-  font-size:1.2rem;margin-bottom:1.1rem;
+  font-size:1.3rem;margin-bottom:1rem;
 }
-.icon-green{background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.2)}
-.icon-orange{background:rgba(255,107,43,0.12);border:1px solid rgba(255,107,43,0.2)}
-.icon-blue{background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.2)}
-.icon-yellow{background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.2)}
-.icon-purple{background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.2)}
-.icon-red{background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.2)}
-.feature-tag{
-  font-family:var(--mono);font-size:0.62rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:0.12em;
-  padding:2px 8px;border-radius:4px;
-  margin-bottom:0.75rem;display:inline-block;
+.feat-title{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:0.4rem}
+.feat-desc{font-size:0.82rem;color:var(--dim);line-height:1.6}
+.feat-tag{
+  display:inline-block;margin-top:0.75rem;
+  font-size:0.65rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.07em;padding:2px 8px;border-radius:99px;
 }
-.tag-pro{background:rgba(255,107,43,0.15);color:var(--orange);border:1px solid rgba(255,107,43,0.3)}
-.tag-free{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.25)}
-.feature-card h3{
-  font-family:var(--display);font-size:1.15rem;font-weight:800;
-  color:#fff;margin-bottom:0.5rem;line-height:1.2;
-}
-.feature-card p{font-size:0.85rem;color:var(--text-dim);line-height:1.65}
+.tag-live{background:rgba(74,222,128,0.12);color:var(--green);border:1px solid rgba(74,222,128,0.25)}
+.tag-ai{background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.25)}
+.tag-new{background:rgba(251,191,36,0.12);color:var(--amber);border:1px solid rgba(251,191,36,0.25)}
 
-/* ── GEX EXPLAINER ────────────────────────── */
-.gex-section{
-  background:var(--surface);
-  border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-}
-.gex-inner{
-  max-width:1280px;margin:0 auto;padding:6rem 2rem;
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:5rem;align-items:center;
-}
-.gex-levels{margin-top:2rem;display:flex;flex-direction:column;gap:1rem}
-.gex-level{
-  display:flex;align-items:center;gap:1rem;
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:10px;padding:1rem 1.25rem;
-  transition:border-color 0.2s;
-}
-.gex-level:hover{border-color:var(--border-bright)}
-.level-badge{
-  flex-shrink:0;font-family:var(--mono);font-size:0.72rem;font-weight:700;
-  padding:4px 10px;border-radius:6px;letter-spacing:0.04em;min-width:90px;text-align:center;
-}
-.badge-green{background:rgba(0,255,136,0.12);color:var(--green);border:1px solid rgba(0,255,136,0.25)}
-.badge-orange{background:rgba(255,107,43,0.12);color:var(--orange);border:1px solid rgba(255,107,43,0.25)}
-.badge-blue{background:rgba(56,189,248,0.12);color:var(--blue);border:1px solid rgba(56,189,248,0.25)}
-.badge-yellow{background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.25)}
-.level-text h4{font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:0.15rem}
-.level-text p{font-size:0.8rem;color:var(--text-dim);line-height:1.5}
-
-.gex-chart{
-  background:var(--panel);border:1px solid var(--border-bright);
-  border-radius:12px;padding:1.5rem;
-  font-family:var(--mono);
-}
-.gex-chart-title{
-  font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;
-  letter-spacing:0.1em;margin-bottom:1.25rem;
-  display:flex;justify-content:space-between;align-items:center;
-}
-.gex-chart-title span{color:var(--green);font-weight:700}
-.gex-bar-row{
-  display:flex;align-items:center;gap:0.75rem;
-  margin-bottom:8px;font-size:0.7rem;
-}
-.gex-strike{color:var(--text-dim);min-width:55px;text-align:right}
-.gex-strike.atm{color:var(--green);font-weight:700}
-.gex-track{flex:1;height:18px;border-radius:3px;background:var(--surface);position:relative;overflow:hidden}
-.gex-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
-.gex-fill.pos{background:linear-gradient(90deg,rgba(0,255,136,0.4),rgba(0,255,136,0.7))}
-.gex-fill.neg{background:linear-gradient(270deg,rgba(248,113,113,0.4),rgba(248,113,113,0.7));margin-left:auto}
-.gex-num{min-width:45px;font-size:0.65rem;color:var(--text-muted)}
-
-/* ── PRICING ──────────────────────────────── */
-.pricing-grid{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:2rem;max-width:860px;margin:3.5rem auto 0;
-}
-.price-card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:16px;padding:2.25rem;position:relative;overflow:hidden;
-}
-.price-card.featured{
-  border-color:var(--green);
-  box-shadow:0 0 0 1px rgba(0,255,136,0.2), 0 24px 60px rgba(0,255,136,0.08);
-}
-.price-card.featured::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--green),var(--blue));
-}
-.price-badge{
-  position:absolute;top:1.25rem;right:1.25rem;
-  background:var(--green);color:#000;
-  font-family:var(--mono);font-size:0.65rem;font-weight:700;
-  padding:3px 10px;border-radius:20px;letter-spacing:0.06em;
-}
-.price-tier{
-  font-family:var(--mono);font-size:0.72rem;font-weight:700;
-  color:var(--text-muted);text-transform:uppercase;letter-spacing:0.14em;
-  margin-bottom:0.75rem;
-}
-.price-amount{
-  font-family:var(--display);font-size:3rem;font-weight:900;
-  color:#fff;line-height:1;margin-bottom:0.25rem;
-}
-.price-amount span{font-size:1.1rem;color:var(--text-dim);font-weight:400}
-.price-period{font-size:0.8rem;color:var(--text-muted);margin-bottom:1.75rem}
-.price-features{list-style:none;margin-bottom:2rem;display:flex;flex-direction:column;gap:0.65rem}
-.price-features li{
-  font-size:0.875rem;color:var(--text-dim);
-  display:flex;align-items:center;gap:0.6rem;
-}
-.price-features li::before{content:'—';color:var(--text-muted);font-family:var(--mono)}
-.price-features li.pro-feat{color:var(--text)}
-.price-features li.pro-feat::before{content:'✓';color:var(--green);font-weight:700}
-.price-btn{
-  display:block;text-align:center;text-decoration:none;
-  padding:0.85rem;border-radius:8px;
-  font-weight:800;font-size:0.95rem;font-family:var(--display);
-  letter-spacing:0.03em;transition:all 0.2s;
-}
-.price-btn.free{
-  border:1px solid var(--border-bright);color:var(--text-dim);
-}
-.price-btn.free:hover{border-color:var(--green);color:var(--green)}
-.price-btn.cta{
-  background:var(--green);color:#000;
-}
-.price-btn.cta:hover{background:#00e67a;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,136,0.3)}
-
-/* ── HOW IT WORKS ─────────────────────────── */
-.steps{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:2rem;margin-top:3.5rem;
-  position:relative;
-}
-.steps::before{
-  content:'';position:absolute;
-  top:32px;left:calc(16.66% + 1rem);right:calc(16.66% + 1rem);
-  height:1px;background:linear-gradient(90deg,var(--border),var(--green),var(--border));
-}
-.step{text-align:center;padding:0 1rem}
+/* ── HOW IT WORKS ─────────────────────────────────────── */
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem}
+.step{text-align:center;padding:1.5rem 1rem}
 .step-num{
-  width:64px;height:64px;border-radius:50%;
-  background:var(--surface);border:1px solid var(--border-bright);
+  width:44px;height:44px;border-radius:50%;
+  background:var(--acc-d);border:1px solid rgba(0,255,136,0.25);
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--green);
-  margin:0 auto 1.25rem;position:relative;z-index:1;
+  font-family:var(--mono);font-weight:800;font-size:1rem;color:var(--acc);
+  margin:0 auto 1rem;
 }
-.step h3{
-  font-family:var(--display);font-size:1.1rem;font-weight:800;
-  color:#fff;margin-bottom:0.5rem;
-}
-.step p{font-size:0.85rem;color:var(--text-dim);line-height:1.65}
+.step-title{font-family:var(--head);font-weight:700;margin-bottom:0.4rem}
+.step-desc{font-size:0.82rem;color:var(--dim);line-height:1.6}
+.step-connector{display:none}
 
-/* ── BROKERS ──────────────────────────────── */
-.brokers{
-  display:flex;gap:1.5rem;flex-wrap:wrap;
-  align-items:center;margin-top:2.5rem;
+/* ── DALIO SECTION ────────────────────────────────────── */
+.dalio-card{
+  background:linear-gradient(135deg,rgba(167,139,250,0.07),rgba(96,165,250,0.04));
+  border:1px solid rgba(167,139,250,0.2);border-radius:18px;
+  padding:2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;
+  align-items:center;
 }
-.broker-pill{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:8px;padding:0.5rem 1.25rem;
-  font-size:0.82rem;font-weight:600;color:var(--text-dim);
-  font-family:var(--mono);
+.dalio-text h3{font-family:var(--head);font-size:1.6rem;font-weight:800;margin-bottom:0.75rem;line-height:1.2}
+.dalio-text p{font-size:0.88rem;color:var(--dim);line-height:1.7;margin-bottom:1rem}
+.dalio-regimes{display:flex;flex-direction:column;gap:0.5rem}
+.dr{
+  display:flex;align-items:center;gap:0.75rem;
+  background:var(--surf);border-radius:9px;padding:0.65rem 0.85rem;
+  border:1px solid var(--border);
 }
+.dr .icon{font-size:1.1rem;flex-shrink:0}
+.dr .name{font-family:var(--head);font-size:0.82rem;font-weight:700}
+.dr .desc{font-size:0.72rem;color:var(--dim);margin-top:0.1rem}
+.dr .action{font-size:0.68rem;font-weight:700;margin-left:auto;white-space:nowrap;flex-shrink:0}
 
-/* ── TESTIMONIALS ─────────────────────────── */
-.testi-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:1.5rem;margin-top:3rem;
+/* ── PRICING ──────────────────────────────────────────── */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;max-width:800px;margin:0 auto}
+.price-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:2rem;text-align:center;
+  position:relative;overflow:hidden;
 }
+.price-card.popular{
+  border-color:rgba(0,255,136,0.3);
+  background:linear-gradient(135deg,rgba(0,255,136,0.05),var(--card));
+}
+.price-card.popular::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);
+}
+.popular-badge{
+  position:absolute;top:1rem;right:1rem;
+  font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;
+  background:var(--acc);color:#000;padding:2px 8px;border-radius:99px;
+}
+.plan-name{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:0.5rem;color:var(--dim)}
+.plan-price{font-family:var(--mono);font-size:2.5rem;font-weight:800;color:var(--text);margin-bottom:0.25rem}
+.plan-price span{font-size:1rem;color:var(--dim);font-weight:400}
+.plan-period{font-size:0.78rem;color:var(--muted);margin-bottom:1.5rem}
+.plan-features{list-style:none;text-align:left;margin-bottom:1.5rem}
+.plan-features li{
+  display:flex;align-items:flex-start;gap:0.6rem;
+  padding:0.4rem 0;border-bottom:1px solid var(--border);
+  font-size:0.82rem;color:var(--dim);
+}
+.plan-features li:last-child{border:none}
+.plan-features li .check{color:var(--green);flex-shrink:0;margin-top:1px}
+.plan-features li .cross{color:var(--muted);flex-shrink:0;margin-top:1px}
+.plan-btn{
+  width:100%;padding:0.75rem;border-radius:9px;
+  font-weight:700;font-size:0.88rem;cursor:pointer;
+  font-family:var(--head);letter-spacing:0.02em;transition:all 0.2s;
+  border:none;
+}
+.plan-btn.primary{background:var(--acc);color:#000}
+.plan-btn.primary:hover{opacity:0.88}
+.plan-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.plan-btn.ghost:hover{border-color:var(--border);background:var(--surf)}
+
+/* ── TESTIMONIAL ──────────────────────────────────────── */
+.testimonials{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
 .testi{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:12px;padding:1.5rem;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.5rem;
 }
-.testi-text{
-  font-size:0.9rem;color:var(--text-dim);line-height:1.7;
-  margin-bottom:1.25rem;font-style:italic;
-}
-.testi-text::before{content:'"';color:var(--green);font-size:1.4rem;line-height:0;vertical-align:-0.3em;margin-right:4px}
-.testi-author{display:flex;align-items:center;gap:0.75rem}
+.testi-text{font-size:0.87rem;color:#cbd5e1;line-height:1.75;margin-bottom:1rem;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:0.65rem}
 .testi-avatar{
   width:36px;height:36px;border-radius:50%;
-  background:var(--green-muted);border:1px solid rgba(0,255,136,0.2);
+  background:var(--acc-d);border:1px solid rgba(0,255,136,0.2);
   display:flex;align-items:center;justify-content:center;
-  font-size:0.9rem;
+  font-weight:700;font-size:0.82rem;color:var(--acc);flex-shrink:0;
 }
-.testi-name{font-size:0.85rem;font-weight:700;color:var(--text)}
-.testi-role{font-size:0.75rem;color:var(--text-muted);font-family:var(--mono)}
+.testi-name{font-weight:700;font-size:0.85rem}
+.testi-role{font-size:0.72rem;color:var(--muted)}
+.stars{color:var(--amber);font-size:0.82rem;margin-bottom:0.75rem;letter-spacing:2px}
 
-/* ── CTA FINAL ────────────────────────────── */
-.cta-final{
-  background:var(--surface);
-  border-top:1px solid var(--border);
-  padding:6rem 2rem;text-align:center;
-  position:relative;overflow:hidden;
+/* ── CTA SECTION ──────────────────────────────────────── */
+.cta-section{
+  background:linear-gradient(135deg,rgba(0,255,136,0.06),rgba(96,165,250,0.03));
+  border:1px solid rgba(0,255,136,0.15);border-radius:20px;
+  padding:4rem 2rem;text-align:center;
 }
-.cta-final::before{
-  content:'';position:absolute;
-  top:50%;left:50%;transform:translate(-50%,-50%);
-  width:600px;height:600px;border-radius:50%;
-  background:radial-gradient(circle,rgba(0,255,136,0.06) 0%,transparent 70%);
-  pointer-events:none;
-}
-.cta-final h2{
-  font-family:var(--display);font-size:clamp(2.5rem,5vw,4.5rem);
-  font-weight:900;color:#fff;margin-bottom:1rem;line-height:1;
-  position:relative;
-}
-.cta-final p{
-  font-size:1.05rem;color:var(--text-dim);
-  max-width:480px;margin:0 auto 2.5rem;line-height:1.7;
-  position:relative;
-}
-.cta-actions{
-  display:flex;gap:1rem;justify-content:center;
-  flex-wrap:wrap;position:relative;
-}
+.cta-section h2{font-family:var(--head);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem}
+.cta-section p{font-size:1rem;color:var(--dim);max-width:480px;margin:0 auto 2rem;line-height:1.7}
 
-/* ── FOOTER ───────────────────────────────── */
+/* ── FOOTER ──────────────────────────────────────────── */
 footer{
-  border-top:1px solid var(--border);
-  padding:2rem;
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:1rem;
   position:relative;z-index:1;
+  background:var(--card);border-top:1px solid var(--border);
+  padding:3rem 2rem 1.5rem;
 }
-.footer-left{font-family:var(--mono);font-size:0.78rem;color:var(--text-muted)}
-.footer-left strong{color:var(--green)}
-.footer-links{display:flex;gap:1.5rem}
-.footer-links a{font-size:0.78rem;color:var(--text-muted);text-decoration:none;transition:color 0.2s}
-.footer-links a:hover{color:var(--text)}
-.disclaimer{
-  width:100%;font-size:0.72rem;color:var(--text-muted);
+.footer-grid{
+  max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;
+  margin-bottom:2.5rem;
+}
+.footer-brand .logo{
+  font-family:var(--head);font-size:1.15rem;font-weight:800;
+  letter-spacing:-0.02em;color:var(--text);margin-bottom:0.75rem;
+  display:flex;align-items:center;gap:0.2rem;
+}
+.footer-brand .logo .d{color:var(--acc)}
+.footer-brand p{font-size:0.82rem;color:var(--dim);line-height:1.7;margin-bottom:1.25rem;max-width:280px}
+.footer-contact{display:flex;flex-direction:column;gap:0.5rem}
+.fc-item{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--dim)}
+.fc-item a{color:var(--acc);text-decoration:none;transition:opacity 0.15s}
+.fc-item a:hover{opacity:0.8}
+.fc-item .icon{font-size:0.9rem;flex-shrink:0}
+.footer-col h4{font-family:var(--head);font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text);margin-bottom:1rem}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.footer-links a{font-size:0.8rem;color:var(--dim);text-decoration:none;transition:color 0.15s}
+.footer-links a:hover{color:var(--acc)}
+.footer-bottom{
+  max-width:1000px;margin:0 auto;
+  padding-top:1.5rem;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;
+}
+.footer-bottom p{font-size:0.75rem;color:var(--muted)}
+.footer-legal{display:flex;gap:1.25rem}
+.footer-legal a{font-size:0.75rem;color:var(--muted);text-decoration:none;transition:color 0.15s}
+.footer-legal a:hover{color:var(--dim)}
+.footer-disclaimer{
+  max-width:1000px;margin:1rem auto 0;
+  font-size:0.72rem;color:var(--muted);line-height:1.6;
   padding-top:1rem;border-top:1px solid var(--border);
-  font-family:var(--mono);line-height:1.6;
+  text-align:center;
 }
 
-/* ── RESPONSIVE ───────────────────────────── */
-@media(max-width:900px){
-  .hero{grid-template-columns:1fr;gap:2.5rem;padding:140px 1.5rem 4rem}
-  .hero h1{font-size:3rem}
-  .hero-sub{max-width:100%}
-  .stats-inner{grid-template-columns:repeat(2,1fr)}
-  .stat{border-right:none;border-bottom:1px solid var(--border)}
-  .stat:nth-child(2n){border-right:none}
-  .features-grid{grid-template-columns:1fr 1fr}
-  .gex-inner{grid-template-columns:1fr;gap:2.5rem}
-  .problem-grid{grid-template-columns:1fr}
-  .pricing-grid{grid-template-columns:1fr;max-width:420px}
-  .steps{grid-template-columns:1fr;gap:1.5rem}
-  .steps::before{display:none}
-  .testi-grid{grid-template-columns:1fr}
-  .nav-links{display:none}
-  .nav-mobile-cta{display:flex}
-  nav{padding:0 1.25rem}
+/* Social icons */
+.socials{display:flex;gap:0.5rem;margin-top:1rem}
+.soc{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--surf);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;text-decoration:none;transition:all 0.15s;cursor:pointer;
 }
-@media(max-width:600px){
-  .features-grid{grid-template-columns:1fr}
-  .section-inner{padding:4rem 1.25rem}
-  .hero{padding:160px 1.25rem 3rem}
-  .stats-inner{grid-template-columns:1fr 1fr}
-  .stat{padding:1rem}
-  .stat-num{font-size:2rem}
-}
+.soc:hover{border-color:rgba(0,255,136,0.3);background:var(--acc-d)}
 
-/* ── ANIMATIONS ───────────────────────────── */
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(24px)}
-  to{opacity:1;transform:translateY(0)}
+/* ── ANIMATIONS ──────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:768px){
+  .dalio-card{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  nav .nav-links{display:none}
+  .footer-grid{grid-template-columns:1fr}
 }
-@keyframes pulse{
-  0%,100%{opacity:1}50%{opacity:0.5}
+@media(max-width:480px){
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
 }
-.live-dot{
-  display:inline-block;width:7px;height:7px;border-radius:50%;
-  background:var(--green);margin-right:6px;
-  animation:pulse 1.8s ease-in-out infinite;
-}
-.fade-up{animation:fadeUp 0.7s ease both}
-.delay-1{animation-delay:0.1s}
-.delay-2{animation-delay:0.2s}
-.delay-3{animation-delay:0.3s}
-.delay-4{animation-delay:0.4s}
 </style>
 </head>
 <body>
 
 <!-- NAV -->
 <nav>
-  <a href="https://www.deltabuddy.com" class="nav-logo">
-    <svg class="nav-logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="14,2 27,26 1,26" fill="#00994d" opacity="0.25"/>
-      <polygon points="14,2 27,26 1,26" fill="none" stroke="#00994d" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="14,9 21,24 7,24" fill="#050a0e"/>
-      <polygon points="14,9 21,24 7,24" fill="none" stroke="#00994d" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
-    </svg>
-    <div class="nav-logo-text">
-      <span class="nav-logo-name">DeltaBuddy</span>
-      <div class="nav-logo-line"></div>
-    </div>
-  </a>
-  <ul class="nav-links">
-    <li><a href="#features">Features</a></li>
-    <li><a href="#gex">GEX</a></li>
-    <li><a href="#pricing">Pricing</a></li>
-  </ul>
-  <a href="https://app.deltabuddy.com" class="nav-cta">Get Started →</a>
+  <a href="#" class="nav-logo"><span class="d">Δ</span>DeltaBuddy</a>
+  <div class="nav-links">
+    <a href="#features" class="nl">Features</a>
+    <a href="#how" class="nl">How it works</a>
+    <a href="#pricing" class="nl">Pricing</a>
+    <a href="#contact" class="nl">Contact</a>
+  </div>
+  <a href="https://app.deltabuddy.com" class="cta-nav">Launch App →</a>
 </nav>
 
-<!-- GLOBAL TICKER -->
-<div class="global-ticker">
-  <div class="global-ticker-inner" id="global-ticker">
-    <div class="global-ticker-item"><span class="g-label">S&P 500</span><span class="g-val">5,612.14</span><span class="g-chg up">▲ 0.38%</span></div>
-    <div class="global-ticker-item"><span class="g-label">NASDAQ</span><span class="g-val">17,848.32</span><span class="g-chg up">▲ 0.52%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DOW</span><span class="g-val">41,628.75</span><span class="g-chg down">▼ 0.12%</span></div>
-    <div class="global-ticker-item"><span class="g-label">FTSE 100</span><span class="g-val">8,714.40</span><span class="g-chg up">▲ 0.21%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DAX</span><span class="g-val">22,318.60</span><span class="g-chg up">▲ 0.44%</span></div>
-    <div class="global-ticker-item"><span class="g-label">NIKKEI</span><span class="g-val">37,012.25</span><span class="g-chg down">▼ 0.88%</span></div>
-    <div class="global-ticker-item"><span class="g-label">HANG SENG</span><span class="g-val">23,412.10</span><span class="g-chg up">▲ 1.12%</span></div>
-    <div class="global-ticker-item"><span class="g-label">CRUDE OIL</span><span class="g-val">$70.42</span><span class="g-chg down">▼ 0.31%</span></div>
-    <div class="global-ticker-item"><span class="g-label">GOLD</span><span class="g-val">$2,912.80</span><span class="g-chg up">▲ 0.18%</span></div>
-    <div class="global-ticker-item"><span class="g-label">USD/INR</span><span class="g-val">87.14</span><span class="g-chg down">▼ 0.08%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DXY</span><span class="g-val">103.82</span><span class="g-chg down">▼ 0.22%</span></div>
-    <div class="global-ticker-item"><span class="g-label">10Y YIELD</span><span class="g-val">4.28%</span><span class="g-chg up">▲ 0.04</span></div>
-    <!-- duplicate -->
-    <div class="global-ticker-item"><span class="g-label">S&P 500</span><span class="g-val">5,612.14</span><span class="g-chg up">▲ 0.38%</span></div>
-    <div class="global-ticker-item"><span class="g-label">NASDAQ</span><span class="g-val">17,848.32</span><span class="g-chg up">▲ 0.52%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DOW</span><span class="g-val">41,628.75</span><span class="g-chg down">▼ 0.12%</span></div>
-    <div class="global-ticker-item"><span class="g-label">FTSE 100</span><span class="g-val">8,714.40</span><span class="g-chg up">▲ 0.21%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DAX</span><span class="g-val">22,318.60</span><span class="g-chg up">▲ 0.44%</span></div>
-    <div class="global-ticker-item"><span class="g-label">NIKKEI</span><span class="g-val">37,012.25</span><span class="g-chg down">▼ 0.88%</span></div>
-    <div class="global-ticker-item"><span class="g-label">HANG SENG</span><span class="g-val">23,412.10</span><span class="g-chg up">▲ 1.12%</span></div>
-    <div class="global-ticker-item"><span class="g-label">CRUDE OIL</span><span class="g-val">$70.42</span><span class="g-chg down">▼ 0.31%</span></div>
-    <div class="global-ticker-item"><span class="g-label">GOLD</span><span class="g-val">$2,912.80</span><span class="g-chg up">▲ 0.18%</span></div>
-    <div class="global-ticker-item"><span class="g-label">USD/INR</span><span class="g-val">87.14</span><span class="g-chg down">▼ 0.08%</span></div>
-    <div class="global-ticker-item"><span class="g-label">DXY</span><span class="g-val">103.82</span><span class="g-chg down">▼ 0.22%</span></div>
-    <div class="global-ticker-item"><span class="g-label">10Y YIELD</span><span class="g-val">4.28%</span><span class="g-chg up">▲ 0.04</span></div>
-  </div>
-</div>
-
-<!-- INDIAN TICKER -->
-<div class="ticker">
-  <div class="ticker-inner" id="ticker">
-    <div class="ticker-item"><span class="ticker-label">NIFTY 50</span><span class="ticker-val">22,124.70</span><span class="ticker-chg down">▼ 0.28%</span></div>
-    <div class="ticker-item"><span class="ticker-label">BANKNIFTY</span><span class="ticker-val">48,312.45</span><span class="ticker-chg down">▼ 0.41%</span></div>
-    <div class="ticker-item"><span class="ticker-label">INDIA VIX</span><span class="ticker-val">14.82</span><span class="ticker-chg up">▲ 3.2%</span></div>
-    <div class="ticker-item"><span class="ticker-label">PCR</span><span class="ticker-val">1.08</span><span class="ticker-chg" style="color:var(--yellow)">NEUTRAL</span></div>
-    <div class="ticker-item"><span class="ticker-label">FINNIFTY</span><span class="ticker-val">21,408.30</span><span class="ticker-chg down">▼ 0.18%</span></div>
-    <div class="ticker-item"><span class="ticker-label">MIDCPNIFTY</span><span class="ticker-val">11,218.55</span><span class="ticker-chg up">▲ 0.14%</span></div>
-    <div class="ticker-item"><span class="ticker-label">SENSEX</span><span class="ticker-val">73,198.20</span><span class="ticker-chg down">▼ 0.31%</span></div>
-    <div class="ticker-item"><span class="ticker-label">GAMMA FLIP</span><span class="ticker-val">22,000</span><span class="ticker-chg" style="color:var(--green)">ABOVE</span></div>
-    <div class="ticker-item"><span class="ticker-label">MAX PAIN</span><span class="ticker-val">22,100</span><span class="ticker-chg" style="color:var(--yellow)">EXPIRY</span></div>
-    <div class="ticker-item"><span class="ticker-label">NIFTY IT</span><span class="ticker-val">35,812.40</span><span class="ticker-chg up">▲ 0.62%</span></div>
-    <div class="ticker-item"><span class="ticker-label">NIFTY BANK</span><span class="ticker-val">48,312.45</span><span class="ticker-chg down">▼ 0.41%</span></div>
-    <!-- duplicate -->
-    <div class="ticker-item"><span class="ticker-label">NIFTY 50</span><span class="ticker-val">22,124.70</span><span class="ticker-chg down">▼ 0.28%</span></div>
-    <div class="ticker-item"><span class="ticker-label">BANKNIFTY</span><span class="ticker-val">48,312.45</span><span class="ticker-chg down">▼ 0.41%</span></div>
-    <div class="ticker-item"><span class="ticker-label">INDIA VIX</span><span class="ticker-val">14.82</span><span class="ticker-chg up">▲ 3.2%</span></div>
-    <div class="ticker-item"><span class="ticker-label">PCR</span><span class="ticker-val">1.08</span><span class="ticker-chg" style="color:var(--yellow)">NEUTRAL</span></div>
-    <div class="ticker-item"><span class="ticker-label">FINNIFTY</span><span class="ticker-val">21,408.30</span><span class="ticker-chg down">▼ 0.18%</span></div>
-    <div class="ticker-item"><span class="ticker-label">MIDCPNIFTY</span><span class="ticker-val">11,218.55</span><span class="ticker-chg up">▲ 0.14%</span></div>
-    <div class="ticker-item"><span class="ticker-label">SENSEX</span><span class="ticker-val">73,198.20</span><span class="ticker-chg down">▼ 0.31%</span></div>
-    <div class="ticker-item"><span class="ticker-label">GAMMA FLIP</span><span class="ticker-val">22,000</span><span class="ticker-chg" style="color:var(--green)">ABOVE</span></div>
-    <div class="ticker-item"><span class="ticker-label">MAX PAIN</span><span class="ticker-val">22,100</span><span class="ticker-chg" style="color:var(--yellow)">EXPIRY</span></div>
-    <div class="ticker-item"><span class="ticker-label">NIFTY IT</span><span class="ticker-val">35,812.40</span><span class="ticker-chg up">▲ 0.62%</span></div>
-    <div class="ticker-item"><span class="ticker-label">NIFTY BANK</span><span class="ticker-val">48,312.45</span><span class="ticker-chg down">▼ 0.41%</span></div>
-  </div>
-</div>
-
 <!-- HERO -->
-<div class="hero">
-  <div>
-    <div class="hero-eyebrow fade-up"><span class="live-dot"></span>INDIAN F&O INTELLIGENCE PLATFORM</div>
-    <h1 class="fade-up delay-1">
-      See Where<br/>
-      <span class="accent">Market Makers</span><br/>
-      <span class="dim">Are Positioned.</span>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <div class="dot"></div>
+      Now live — AI-powered F&O Intelligence
+    </div>
+    <h1>
+      Stop trading <span class="dim">blind.</span><br/>
+      Start trading with <span class="acc">intelligence.</span>
     </h1>
-    <p class="hero-sub fade-up delay-2">
-      GEX analysis, live option chain, AI market intelligence and portfolio sync — built specifically for <strong>Indian F&O traders</strong>. Know the Gamma Flip. Know the walls. Trade with an edge.
+    <p class="hero-sub">
+      Indian retail traders lose because they compete against institutional models with <strong>superior data and frameworks</strong>.
+      DeltaBuddy gives you the same intelligence — regime detection, FII signals, AI briefs — in one tool.
     </p>
-    <div class="hero-actions fade-up delay-3">
-      <a href="https://app.deltabuddy.com" class="btn-primary">Get Started Free →</a>
-      <a href="#features" class="btn-secondary">See Features</a>
+    <div class="hero-ctas">
+      <a href="https://app.deltabuddy.com" class="btn-primary">Start Free →</a>
+      <a href="#features" class="btn-ghost">See Features</a>
     </div>
-    <p class="hero-note fade-up delay-4">No credit card · No broker required · Works with Dhan, Zerodha & Angel One</p>
-  </div>
-
-  <!-- TERMINAL PREVIEW -->
-  <div class="terminal fade-up delay-2">
-    <div class="terminal-bar">
-      <div class="dot dot-r"></div>
-      <div class="dot dot-y"></div>
-      <div class="dot dot-g"></div>
-      <span class="terminal-title">DELTABUDDY // GEX + OPTION CHAIN // NIFTY</span>
-    </div>
-    <div class="terminal-body">
-      <!-- GEX Mini -->
-      <div class="gex-header">
-        <span class="gex-title">GEX ANALYSIS</span>
-        <span class="regime-pill">✓ POSITIVE GAMMA</span>
-      </div>
-      <div class="gex-metrics">
-        <div class="metric">
-          <div class="metric-label">Gamma Flip</div>
-          <div class="metric-val green">24,800</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Total GEX</div>
-          <div class="metric-val orange">+₹2.4Cr</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Vanna Flip</div>
-          <div class="metric-val blue">24,900</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Charm Centre</div>
-          <div class="metric-val yellow">24,850</div>
-        </div>
-      </div>
-
-      <!-- Option Chain -->
-      <div class="chain-header">
-        <span>CE OI</span><span>CE LTP</span><span class="cell-center">IV</span>
-        <span class="cell-center">STRIKE</span>
-        <span class="cell-center">IV</span><span class="cell-right">PE LTP</span><span class="cell-right">PE OI</span>
-      </div>
-      <div class="chain-row"><span class="ce-oi">1,24,225</span><span class="ce-ltp">168.4</span><span class="iv-val cell-center">19.2</span><span class="cell-strike">24700</span><span class="iv-val cell-center">18.8</span><span class="pe-ltp cell-right">52.1</span><span class="pe-oi cell-right">98,440</span></div>
-      <div class="chain-row"><span class="ce-oi">1,82,310</span><span class="ce-ltp">122.5</span><span class="iv-val cell-center">18.9</span><span class="cell-strike">24750</span><span class="iv-val cell-center">18.5</span><span class="pe-ltp cell-right">71.8</span><span class="pe-oi cell-right">1,24,870</span></div>
-      <div class="chain-row atm"><span class="ce-oi">2,41,550</span><span class="ce-ltp">88.3</span><span class="iv-val cell-center">18.6</span><span class="cell-strike atm">24800</span><span class="iv-val cell-center">18.3</span><span class="pe-ltp cell-right">98.7</span><span class="pe-oi cell-right">2,18,990</span></div>
-      <div class="chain-row"><span class="ce-oi">3,12,880</span><span class="ce-ltp">58.2</span><span class="iv-val cell-center">18.4</span><span class="cell-strike">24850</span><span class="iv-val cell-center">18.1</span><span class="pe-ltp cell-right">138.4</span><span class="pe-oi cell-right">1,88,220</span></div>
-      <div class="chain-row"><span class="ce-oi">4,88,110</span><span class="ce-ltp">31.5</span><span class="iv-val cell-center">18.1</span><span class="cell-strike">24900</span><span class="iv-val cell-center">17.9</span><span class="pe-ltp cell-right">182.6</span><span class="pe-oi cell-right">1,42,660</span></div>
+    <div class="hero-stats">
+      <div class="hs"><span class="num">6</span><div class="label">Intelligence Pillars</div></div>
+      <div class="hs"><span class="num">Real-time</span><div class="label">FII + Option Chain</div></div>
+      <div class="hs"><span class="num">3</span><div class="label">Languages: EN/HIN/हि</div></div>
+      <div class="hs"><span class="num">24/7</span><div class="label">Telegram Alerts</div></div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- STATS -->
-<div class="stats-bar">
-  <div class="stats-inner">
-    <div class="stat">
-      <div class="stat-num"><span>15</span>+</div>
-      <div class="stat-label">NSE Indices Tracked</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num"><span>200</span>+</div>
-      <div class="stat-label">F&O Stocks Available</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num"><span>5</span>s</div>
-      <div class="stat-label">Data Refresh Rate</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num"><span>90</span></div>
-      <div class="stat-label">Day Free Trial</div>
-    </div>
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-track">
+    <div class="ti"><span class="name">NIFTY</span><span class="val">24,286</span><span class="up">▲ +0.42%</span></div>
+    <div class="ti"><span class="name">BANKNIFTY</span><span class="val">52,140</span><span class="up">▲ +0.38%</span></div>
+    <div class="ti"><span class="name">VIX</span><span class="val am">17.8</span><span class="am">▲ +4.2%</span></div>
+    <div class="ti"><span class="name">PCR</span><span class="val">1.18</span><span class="val" style="color:var(--dim)">Neutral</span></div>
+    <div class="ti"><span class="name">FII NET</span><span class="val up">+₹340Cr</span><span class="up">↑ Buying</span></div>
+    <div class="ti"><span class="name">GIFT NIFTY</span><span class="val up">24,310</span><span class="up">▲ +0.55%</span></div>
+    <div class="ti"><span class="name">US 10Y</span><span class="val">4.52%</span><span class="dn">▲ Rising</span></div>
+    <div class="ti"><span class="name">USD/INR</span><span class="val am">84.22</span><span class="am">→ Watch</span></div>
+    <div class="ti"><span class="name">CRUDE</span><span class="val dn">$71.4</span><span class="dn">▼ -1.2%</span></div>
+    <div class="ti"><span class="name">GOLD</span><span class="val up">$2,318</span><span class="up">▲ +0.4%</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="ti"><span class="name">NIFTY</span><span class="val">24,286</span><span class="up">▲ +0.42%</span></div>
+    <div class="ti"><span class="name">BANKNIFTY</span><span class="val">52,140</span><span class="up">▲ +0.38%</span></div>
+    <div class="ti"><span class="name">VIX</span><span class="val am">17.8</span><span class="am">▲ +4.2%</span></div>
+    <div class="ti"><span class="name">PCR</span><span class="val">1.18</span><span class="val" style="color:var(--dim)">Neutral</span></div>
+    <div class="ti"><span class="name">FII NET</span><span class="val up">+₹340Cr</span><span class="up">↑ Buying</span></div>
+    <div class="ti"><span class="name">GIFT NIFTY</span><span class="val up">24,310</span><span class="up">▲ +0.55%</span></div>
+    <div class="ti"><span class="name">US 10Y</span><span class="val">4.52%</span><span class="dn">▲ Rising</span></div>
+    <div class="ti"><span class="name">USD/INR</span><span class="val am">84.22</span><span class="am">→ Watch</span></div>
+    <div class="ti"><span class="name">CRUDE</span><span class="val dn">$71.4</span><span class="dn">▼ -1.2%</span></div>
+    <div class="ti"><span class="name">GOLD</span><span class="val up">$2,318</span><span class="up">▲ +0.4%</span></div>
   </div>
 </div>
 
 <!-- PROBLEM -->
 <section>
-  <div class="section-inner">
+  <div class="container">
+    <div class="sec-label">The Problem</div>
+    <h2 class="sec-title">Why retail traders lose in F&O</h2>
+    <p class="sec-sub">It's not lack of effort. It's structural disadvantage — and most traders don't even know it exists.</p>
     <div class="problem-grid">
-      <div>
-        <div class="section-eyebrow">The Problem</div>
-        <h2 class="section-title">Most Traders Are<br/><span class="accent">Flying Blind.</span></h2>
-        <p class="section-sub">Your broker shows you price. Your chart shows you history. But neither shows you where the real money is positioned right now.</p>
-        <div class="problem-list">
-          <div class="problem-item">
-            <div class="problem-icon">📉</div>
-            <div class="problem-text">
-              <h4>Delayed data from Yahoo Finance</h4>
-              <p>Most platforms serve 15-minute delayed data. DeltaBuddy pulls directly from NSE — the same API your broker uses.</p>
-            </div>
-          </div>
-          <div class="problem-item">
-            <div class="problem-icon">🎯</div>
-            <div class="problem-text">
-              <h4>Support and resistance guesswork</h4>
-              <p>Chart levels are lagging indicators. Gamma walls and Delta walls show you where dealers will defend in real-time.</p>
-            </div>
-          </div>
-          <div class="problem-item">
-            <div class="problem-icon">😤</div>
-            <div class="problem-text">
-              <h4>No context on expiry day</h4>
-              <p>Max Pain, Charm Centre and OI analysis show exactly where NIFTY and BankNifty are pinning — before it happens.</p>
-            </div>
-          </div>
-        </div>
+      <div class="prob-card">
+        <div class="prob-icon">🏦</div>
+        <div class="prob-title">Institutions see more</div>
+        <div class="prob-desc">FII positioning, options flow, GEX walls — all the data that moves markets is invisible to most retail traders.</div>
       </div>
-      <div class="solution-card">
-        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1.25rem">
-          <span class="live-dot"></span>Live — NIFTY 24,850
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">Gamma Flip Level</span>
-          <span class="sol-val">24,800 ↑ Spot above — Range bound</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">Call Wall (Resistance)</span>
-          <span class="sol-val orange">24,900 · 25,000 · 25,100</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">Put Wall (Support)</span>
-          <span class="sol-val" style="color:var(--blue)">24,700 · 24,600 · 24,500</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">Charm Centre (Pin)</span>
-          <span class="sol-val yellow">24,850 — Expiry magnet</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">Regime</span>
-          <span class="sol-val">Positive GEX — Dealers stabilising</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">India VIX</span>
-          <span class="sol-val" style="color:var(--green)">13.42 — LOW · Calm market</span>
-        </div>
-        <div class="solution-row">
-          <span class="sol-label">PCR (OI)</span>
-          <span class="sol-val">1.18 — Mildly Bullish</span>
-        </div>
-        <div style="margin-top:1.5rem;padding:0.75rem;background:var(--green-muted);border:1px solid rgba(0,255,136,0.2);border-radius:8px;font-size:0.78rem;color:var(--green);font-family:var(--mono);text-align:center">
-          All data from NSE directly — same source as your broker
-        </div>
+      <div class="prob-card">
+        <div class="prob-icon">⚡</div>
+        <div class="prob-title">Algos move faster</div>
+        <div class="prob-desc">Co-located systems react in microseconds. By the time you see the move, they've already positioned and exited.</div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-icon">🎯</div>
+        <div class="prob-title">No framework</div>
+        <div class="prob-desc">Trading without knowing the regime is like driving blindfolded. Bull regime strategies fail in bear regimes — every time.</div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-icon">📉</div>
+        <div class="prob-title">Against-regime trades</div>
+        <div class="prob-desc">Research shows 80% of retail losses come from directional bias — trading CE in bear regimes, PE in bull regimes.</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FEATURES -->
-<section id="features" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="section-inner">
-    <div class="section-eyebrow">Features</div>
-    <h2 class="section-title">Everything You Need.<br/><span class="accent">Nothing You Don't.</span></h2>
+<section id="features" style="background:rgba(7,15,28,0.5)">
+  <div class="container">
+    <div class="sec-label">The Solution</div>
+    <h2 class="sec-title">6 pillars of trading intelligence</h2>
+    <p class="sec-sub">Every feature answers one question: <em>what do I need to know before I trade?</em></p>
     <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon icon-green">📊</div>
-        <span class="feature-tag tag-free">FREE</span>
-        <h3>Live Option Chain</h3>
-        <p>Full 15-column NSE option chain for NIFTY and BANKNIFTY. OI, IV, Greeks, LTP — refreshing every 10 seconds directly from NSE.</p>
+      <div class="feat-card highlight">
+        <div class="feat-icon" style="background:rgba(0,255,136,0.1)">⚡</div>
+        <div class="feat-title">Market Regime Detector</div>
+        <div class="feat-desc">5 signals. One verdict. Bull Trend / Volatile Bull / Bear Pressure / Chaos — with exact position sizing for each.</div>
+        <span class="feat-tag tag-live">Live</span>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-orange">⚡</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>GEX + Greeks Analysis</h3>
-        <p>Gamma Exposure, Delta Walls, Vanna and Charm calculated live. Know exactly where market makers are positioned and where price will pin.</p>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(167,139,250,0.1)">🧠</div>
+        <div class="feat-title">AI Morning Brief</div>
+        <div class="feat-desc">Every morning, Claude AI reads the regime, FII data, yield signals and gives you a personalised brief. In Hinglish, English or Hindi.</div>
+        <span class="feat-tag tag-ai">AI Powered</span>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-blue">🧠</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>AI Market Intelligence</h3>
-        <p>AI analysis of high-impact news events — which indices are affected, expected move size, and trade ideas. Before the market reacts.</p>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(96,165,250,0.1)">🎯</div>
+        <div class="feat-title">Trade Validator</div>
+        <div class="feat-desc">Enter any strike and lot size. AI checks it against the current regime, VIX, FII flow and tells you if you're trading with or against the market.</div>
+        <span class="feat-tag tag-ai">AI Powered</span>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-yellow">⏰</div>
-        <span class="feature-tag tag-free">FREE</span>
-        <h3>Expiry Day Tools</h3>
-        <p>Max Pain level for every expiry. Full OI chart, PCR trend, ATM straddle premium and expected move — all in one view.</p>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(74,222,128,0.1)">⛓️</div>
+        <div class="feat-title">Live Option Chain</div>
+        <div class="feat-desc">Real-time Nifty & BankNifty chain with OI, IV, GEX walls, Max Pain, PCR zones and volume-confirmed trap detection.</div>
+        <span class="feat-tag tag-new">Dhan API</span>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-purple">🔍</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>Live F&O Scanner</h3>
-        <p>Real-time detection of IV Crush, PCR extremes, Gamma Squeezes and unusual OI buildup. Catches setups as they form.</p>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(251,191,36,0.1)">⚖️</div>
+        <div class="feat-title">Position Sizer</div>
+        <div class="feat-desc">Dalio's Risk Parity principle applied to F&O. Enter capital and risk % — get the exact lot size adjusted for VIX and current regime.</div>
+        <span class="feat-tag tag-live">Live</span>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-green">💼</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>Live Portfolio Sync</h3>
-        <p>Connect your Dhan, Zerodha or Angel One account. See real positions, live P&L, Greeks exposure and risk metrics updated every 30 seconds.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-blue">📱</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>Telegram Alerts</h3>
-        <p>High-impact news and scanner alerts delivered directly to your phone. Never miss a setup — even when you're away from the screen.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-orange">📸</div>
-        <span class="feature-tag tag-pro">PRO</span>
-        <h3>AI Screenshot Import</h3>
-        <p>Snap a screenshot from any broker app. AI reads your positions and imports them automatically. Works with every Indian broker.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon icon-yellow">📓</div>
-        <span class="feature-tag tag-free">FREE</span>
-        <h3>Trade Journal</h3>
-        <p>Log every trade with entry, exit, emotion and reason. Track patterns in your decision making and fix what costs you money.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GEX EXPLAINER -->
-<section id="gex">
-  <div class="gex-section">
-    <div class="gex-inner">
-      <div>
-        <div class="section-eyebrow">GEX Analysis</div>
-        <h2 class="section-title">The Edge Institutional<br/><span class="accent">Traders Have.</span><br/>Now Yours.</h2>
-        <p class="section-sub" style="margin-top:1rem">Gamma Exposure tells you how market makers will <em>react</em> to price movement. When dealers are long gamma, they stabilise the market. Short gamma — they amplify every move.</p>
-        <div class="gex-levels">
-          <div class="gex-level">
-            <span class="level-badge badge-green">Gamma Flip</span>
-            <div class="level-text">
-              <h4>The most important level</h4>
-              <p>Above = dealers stabilise price (range bound). Below = dealers amplify moves (trending/volatile).</p>
-            </div>
-          </div>
-          <div class="gex-level">
-            <span class="level-badge badge-orange">Call / Put Walls</span>
-            <div class="level-text">
-              <h4>Real support and resistance</h4>
-              <p>Strikes with maximum OI where dealers must hedge. Price respects these levels — they're not random.</p>
-            </div>
-          </div>
-          <div class="gex-level">
-            <span class="level-badge badge-yellow">Charm Centre</span>
-            <div class="level-text">
-              <h4>Expiry day pin level</h4>
-              <p>As time decay accelerates near expiry, price gravitates to this level. The zero-hero's secret weapon.</p>
-            </div>
-          </div>
-          <div class="gex-level">
-            <span class="level-badge badge-blue">Vanna Flip</span>
-            <div class="level-text">
-              <h4>VIX-driven reversal zone</h4>
-              <p>When VIX spikes or crashes, dealers are forced to rehedge here. Critical on RBI policy days and results.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- GEX BAR CHART -->
-      <div class="gex-chart">
-        <div class="gex-chart-title">
-          NET GEX BY STRIKE — NIFTY
-          <span>REGIME: POS. GAMMA</span>
-        </div>
-        <div class="gex-bar-row"><span class="gex-strike">25000</span><div class="gex-track"><div class="gex-fill pos" style="width:28%"></div></div><span class="gex-num" style="color:var(--green)">+820</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24950</span><div class="gex-track"><div class="gex-fill pos" style="width:38%"></div></div><span class="gex-num" style="color:var(--green)">+1,140</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24900</span><div class="gex-track"><div class="gex-fill pos" style="width:55%"></div></div><span class="gex-num" style="color:var(--green)">+1,640</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24850</span><div class="gex-track"><div class="gex-fill pos" style="width:75%"></div></div><span class="gex-num" style="color:var(--green)">+2,240</span></div>
-        <div class="gex-bar-row"><span class="gex-strike atm">24800 ◀</span><div class="gex-track"><div class="gex-fill pos" style="width:88%;background:rgba(0,255,136,0.85)"></div></div><span class="gex-num" style="color:var(--green);font-weight:700">+2,630</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24750</span><div class="gex-track" style="flex-direction:row-reverse"><div class="gex-fill neg" style="width:42%"></div></div><span class="gex-num" style="color:var(--red)">-1,260</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24700</span><div class="gex-track" style="flex-direction:row-reverse"><div class="gex-fill neg" style="width:60%"></div></div><span class="gex-num" style="color:var(--red)">-1,800</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24650</span><div class="gex-track" style="flex-direction:row-reverse"><div class="gex-fill neg" style="width:35%"></div></div><span class="gex-num" style="color:var(--red)">-1,040</span></div>
-        <div class="gex-bar-row"><span class="gex-strike">24600</span><div class="gex-track" style="flex-direction:row-reverse"><div class="gex-fill neg" style="width:22%"></div></div><span class="gex-num" style="color:var(--red)">-650</span></div>
-        <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;gap:1.5rem;font-size:0.65rem;color:var(--text-muted)">
-          <span style="color:var(--green)">▬ Positive GEX (Dealers long gamma — stabilising)</span>
-          <span style="color:var(--red)">▬ Negative GEX (Dealers short gamma — amplifying)</span>
-        </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(248,113,113,0.1)">📲</div>
+        <div class="feat-title">Telegram Alerts</div>
+        <div class="feat-desc">Pre-market GIFT Nifty spikes, regime changes, scanner signals — delivered to your phone before the market opens.</div>
+        <span class="feat-tag tag-live">Live</span>
       </div>
     </div>
   </div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section>
-  <div class="section-inner">
-    <div class="section-eyebrow">How It Works</div>
-    <h2 class="section-title">Up and Running in<br/><span class="accent">Two Minutes.</span></h2>
+<section id="how">
+  <div class="container">
+    <div class="sec-label">How It Works</div>
+    <h2 class="sec-title">Your morning in 3 minutes</h2>
+    <p class="sec-sub">Before 9:15 AM, you know exactly what kind of day it is and how to trade it.</p>
     <div class="steps">
       <div class="step">
-        <div class="step-num">01</div>
-        <h3>Sign in with Google</h3>
-        <p>One click. No forms to fill. Your preferences and journal sync across all your devices automatically.</p>
+        <div class="step-num">1</div>
+        <div class="step-title">Check Regime</div>
+        <div class="step-desc">Open DeltaBuddy. The Regime Detector shows today's market environment and position sizing in one card.</div>
       </div>
       <div class="step">
-        <div class="step-num">02</div>
-        <h3>Open the Option Chain</h3>
-        <p>Live NIFTY, BANKNIFTY, FINNIFTY data from NSE — same numbers your broker shows. No Yahoo Finance delays.</p>
+        <div class="step-num">2</div>
+        <div class="step-title">Read AI Brief</div>
+        <div class="step-desc">Get a personalised 150-word brief in Hinglish. What's happening, what to watch, what to avoid today.</div>
       </div>
       <div class="step">
-        <div class="step-num">03</div>
-        <h3>Load GEX Analysis</h3>
-        <p>One tap on any index. See the Gamma Flip, Call Walls, Put Walls, Charm Centre — everything calculated live.</p>
+        <div class="step-num">3</div>
+        <div class="step-title">Validate Trade</div>
+        <div class="step-desc">Before entering any position, run it through the Trade Validator. AI tells you if it's aligned with the regime.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Trade & Learn</div>
+        <div class="step-desc">Log your trade. Every Sunday, AI Autopsy shows your patterns and the one change that would improve your P&L.</div>
       </div>
     </div>
-    <div style="margin-top:3.5rem">
-      <div class="section-eyebrow" style="margin-bottom:1rem">Works with your broker</div>
-      <div class="brokers">
-        <div class="broker-pill">Dhan ✓</div>
-        <div class="broker-pill">Zerodha</div>
-        <div class="broker-pill">Angel One</div>
-        <div class="broker-pill">Any Broker (Screenshot)</div>
-        <div class="broker-pill" style="color:var(--text-muted);border-color:var(--border)">More coming soon</div>
+  </div>
+</section>
+
+<!-- DALIO REGIME -->
+<section style="background:rgba(7,15,28,0.5)">
+  <div class="container">
+    <div class="sec-label">Ray Dalio Framework</div>
+    <h2 class="sec-title">Trade with institutional logic</h2>
+    <div class="dalio-card">
+      <div class="dalio-text">
+        <h3>All-Weather Regime Detection</h3>
+        <p>Dalio built Bridgewater on one principle: <strong style="color:var(--text)">know what economic environment you're in before you decide what to do.</strong> We apply this to Indian F&O — 5 signals, one clear verdict, exact position sizing.</p>
+        <p style="font-size:0.82rem;color:var(--muted)">VIX · FII Flow · PCR · Nifty Trend · US Yield Curve</p>
+      </div>
+      <div class="dalio-regimes">
+        <div class="dr">
+          <div class="icon">🟢</div>
+          <div><div class="name">Bull Trend</div><div class="desc">All signals aligned</div></div>
+          <div class="action" style="color:var(--green)">Full size</div>
+        </div>
+        <div class="dr">
+          <div class="icon">🟡</div>
+          <div><div class="name">Volatile Bull</div><div class="desc">Mixed signals</div></div>
+          <div class="action" style="color:var(--amber)">50% size</div>
+        </div>
+        <div class="dr">
+          <div class="icon">🟠</div>
+          <div><div class="name">Bear Pressure</div><div class="desc">Bearish signals</div></div>
+          <div class="action" style="color:var(--orange)">25% size</div>
+        </div>
+        <div class="dr">
+          <div class="icon">🔴</div>
+          <div><div class="name">Chaos</div><div class="desc">Multiple red flags</div></div>
+          <div class="action" style="color:var(--red)">Stay out</div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- PRICING -->
-<section id="pricing" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="section-inner" style="text-align:center">
-    <div class="section-eyebrow">Pricing</div>
-    <h2 class="section-title">Simple. <span class="accent">Transparent.</span></h2>
-    <p class="section-sub" style="margin:1rem auto 0">No broker required. Cancel anytime.</p>
+<section id="pricing">
+  <div class="container" style="text-align:center">
+    <div class="sec-label" style="justify-content:center;max-width:200px;margin:0 auto 0.75rem">Pricing</div>
+    <h2 class="sec-title">Simple, honest pricing</h2>
+    <p class="sec-sub" style="margin:0 auto 3rem">Start free. Upgrade when you're ready. No hidden charges.</p>
     <div class="pricing-grid">
       <div class="price-card">
-        <div class="price-tier">Free Trial</div>
-        <div class="price-amount">₹0<span>/month</span></div>
-        <div class="price-period">Try before you commit</div>
-        <ul class="price-features">
-          <li class="pro-feat">Live option chain (NIFTY + BANKNIFTY)</li>
-          <li class="pro-feat">Max Pain + basic expiry tools</li>
-          <li class="pro-feat">Strategy builder (2 legs)</li>
-          <li class="pro-feat">Paper trading</li>
-          <li class="pro-feat">Trade journal</li>
-          <li class="pro-feat">Market watchlist (15+ indices)</li>
-          <li>GEX + Greeks analysis</li>
-          <li>AI market intelligence</li>
-          <li>Live portfolio sync</li>
-          <li>Telegram alerts</li>
+        <div class="plan-name">Free</div>
+        <div class="plan-price">₹0</div>
+        <div class="plan-period">forever</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Home dashboard</li>
+          <li><span class="check">✓</span>Market Regime Detector</li>
+          <li><span class="check">✓</span>Global Cues</li>
+          <li><span class="check">✓</span>Basic option chain</li>
+          <li><span class="cross">–</span>AI Morning Brief</li>
+          <li><span class="cross">–</span>Trade Validator</li>
+          <li><span class="cross">–</span>Telegram alerts</li>
         </ul>
-        <a href="https://app.deltabuddy.com" class="price-btn free">Get Started Free</a>
+        <button class="plan-btn ghost">Get Started</button>
       </div>
-      <div class="price-card featured">
-        <div class="price-badge">MOST POPULAR</div>
-        <div class="price-tier" style="color:var(--green)">Pro</div>
-        <div class="price-amount">₹299<span>/quarter</span></div>
-        <div class="price-period">≈ ₹100/month · Cancel anytime</div>
-        <ul class="price-features">
-          <li class="pro-feat">Everything in Free Trial</li>
-          <li class="pro-feat">GEX + Greeks (Gamma, Vanna, Charm)</li>
-          <li class="pro-feat">AI Market Intelligence (Claude)</li>
-          <li class="pro-feat">Live F&O Scanner</li>
-          <li class="pro-feat">Strategy Backtester</li>
-          <li class="pro-feat">Full expiry suite (OI + Key Levels)</li>
-          <li class="pro-feat">Live Dhan / Zerodha / Angel sync</li>
-          <li class="pro-feat">AI Screenshot import</li>
-          <li class="pro-feat">Telegram alerts</li>
-          <li class="pro-feat">All F&O stocks option chain</li>
+      <div class="price-card popular">
+        <div class="popular-badge">Best Value</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">₹299<span>/quarter</span></div>
+        <div class="plan-period">~₹100/month · Cancel anytime</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Everything in Free</li>
+          <li><span class="check">✓</span>AI Morning Brief (EN/HIN/हि)</li>
+          <li><span class="check">✓</span>Trade Validator</li>
+          <li><span class="check">✓</span>Position Sizer</li>
+          <li><span class="check">✓</span>Live Yield Intelligence</li>
+          <li><span class="check">✓</span>Telegram alerts 24/7</li>
+          <li><span class="check">✓</span>Weekly AI Autopsy</li>
+          <li><span class="check">✓</span>Full option chain + GEX</li>
         </ul>
-        <a href="https://app.deltabuddy.com" class="price-btn cta">Get Started — Pro →</a>
+        <button class="plan-btn primary">Start Pro →</button>
       </div>
     </div>
-    <p style="margin-top:1.5rem;font-size:0.78rem;color:var(--text-muted);font-family:var(--mono)">
-      Less than one losing trade. If GEX saves you even once, it pays for itself a hundred times over.
+    <p style="margin-top:1.5rem;font-size:0.78rem;color:var(--muted)">
+      Payment gateway setup in progress — join free now, upgrade when available
     </p>
   </div>
 </section>
 
 <!-- TESTIMONIALS -->
-<section>
-  <div class="section-inner">
-    <div class="section-eyebrow">Early Users</div>
-    <h2 class="section-title">What Traders Are<br/><span class="accent">Saying.</span></h2>
-    <div class="testi-grid">
+<section style="background:rgba(7,15,28,0.5)">
+  <div class="container">
+    <div class="sec-label">Early Users</div>
+    <h2 class="sec-title">What traders are saying</h2>
+    <div class="testimonials">
       <div class="testi">
-        <p class="testi-text">The Gamma Flip level is genuinely useful. I had no idea this kind of analysis was available for Indian markets without paying ₹5,000 a month for some institutional tool.</p>
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"Pehli baar mujhe samajh aaya ki FII kya kar raha hai aur market pe uska kya impact hoga. Morning brief bahut kaam ka hai."</div>
         <div class="testi-author">
-          <div class="testi-avatar">🎯</div>
-          <div>
-            <div class="testi-name">Rajesh M.</div>
-            <div class="testi-role">NSE OPTIONS // PUNE</div>
-          </div>
+          <div class="testi-avatar">R</div>
+          <div><div class="testi-name">Rahul S.</div><div class="testi-role">Nifty Options Trader · Pune</div></div>
         </div>
       </div>
       <div class="testi">
-        <p class="testi-text">Used the expiry tools on Thursday. Max Pain was spot on, NIFTY pinned within 20 points of the Charm Centre. Closed my straddle at 80% profit. This is real alpha.</p>
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"The regime detector alone saved me from a bad trade last week. VIX was elevated and I was about to buy CE — the app told me to wait."</div>
         <div class="testi-author">
-          <div class="testi-avatar">📊</div>
-          <div>
-            <div class="testi-name">Priya K.</div>
-            <div class="testi-role">ZERO HERO TRADER // MUMBAI</div>
-          </div>
+          <div class="testi-avatar">A</div>
+          <div><div class="testi-name">Ankit M.</div><div class="testi-role">F&O Trader · Mumbai</div></div>
         </div>
       </div>
       <div class="testi">
-        <p class="testi-text">Finally a platform that pulls data from NSE directly. The numbers match my Dhan app exactly. I was always confused why other tools showed different prices — now I know it was Yahoo Finance delay.</p>
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"Telegram alert ne subah 8:30 pe bata diya ki GIFT Nifty upar hai. Maine pehle se position le li. Gap up pe achha profit hua."</div>
         <div class="testi-author">
-          <div class="testi-avatar">⚡</div>
-          <div>
-            <div class="testi-name">Arjun S.</div>
-            <div class="testi-role">BANKNIFTY SCALPER // HYDERABAD</div>
-          </div>
+          <div class="testi-avatar">P</div>
+          <div><div class="testi-name">Priya K.</div><div class="testi-role">BankNifty Trader · Jaipur</div></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FINAL CTA -->
-<div class="cta-final">
-  <h2>Stop Guessing.<br/><span style="color:var(--green)">Start Knowing.</span></h2>
-  <p>No card needed. The Gamma Flip and Max Pain levels are live right now.</p>
-  <div class="cta-actions">
-    <a href="https://app.deltabuddy.com" class="btn-primary" style="font-size:1.1rem;padding:1rem 2.5rem">Get Started Free →</a>
-    <a href="#features" class="btn-secondary">See All Features</a>
+<!-- CTA SECTION -->
+<section>
+  <div class="container">
+    <div class="cta-section">
+      <h2>Start trading with intelligence today</h2>
+      <p>Join Indian retail traders who are done competing blind. It's free to start.</p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="https://app.deltabuddy.com" class="btn-primary">Launch DeltaBuddy Free →</a>
+        <a href="mailto:contact@deltabuddy.com" class="btn-ghost">Talk to us</a>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <!-- FOOTER -->
-<footer>
-  <div class="footer-left">
-    <div style="display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem">
-      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
-        <polygon points="14,2 27,26 1,26" fill="#00994d" opacity="0.25"/>
-        <polygon points="14,2 27,26 1,26" fill="none" stroke="#00994d" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="14,9 21,24 7,24" fill="#050a0e"/>
-        <polygon points="14,9 21,24 7,24" fill="none" stroke="#00994d" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
-      </svg>
-      <span style="color:#fff;font-weight:700;font-size:1rem;font-family:'Space Mono',monospace;letter-spacing:-0.01em;text-shadow:0 0 15px rgba(0,255,136,0.25)">DeltaBuddy</span>
-    </div><br/>
-    Options Intelligence for Indian Traders<br/>
-    Data sourced directly from NSE India.<br/>
-    <span style="margin-top:0.4rem;display:inline-block">
-      📧 <a href="/cdn-cgi/l/email-protection#b6c5c3c6c6d9c4c2f6d2d3dac2d7d4c3d2d2cf98d5d9db" style="color:#00994d;text-decoration:none"><span class="__cf_email__" data-cfemail="afdcdadfdfc0dddbefcbcac3dbcecddacbcbd681ccc0c2">[email&#160;protected]</span></a> &nbsp;|&nbsp;
-      📍 India
-    </span>
+<footer id="contact">
+  <div class="footer-grid">
+    <!-- Brand -->
+    <div class="footer-brand">
+      <div class="logo"><span class="d">Δ</span>DeltaBuddy</div>
+      <p>Intelligence for Indian retail F&O traders. Built to close the gap between institutional desks and retail investors.</p>
+      <div class="footer-contact">
+        <div class="fc-item">
+          <span class="icon">📧</span>
+          <a href="mailto:contact@deltabuddy.com">contact@deltabuddy.com</a>
+        </div>
+        <div class="fc-item">
+          <span class="icon">🛠️</span>
+          <a href="mailto:support@deltabuddy.com">support@deltabuddy.com</a>
+        </div>
+        <div class="fc-item">
+          <span class="icon">⚖️</span>
+          <a href="mailto:legal@deltabuddy.com">legal@deltabuddy.com</a>
+        </div>
+        <div class="fc-item">
+          <span class="icon">📱</span>
+          <span>WhatsApp: +91 75062 18502</span>
+        </div>
+      </div>
+      <div class="socials">
+        <a class="soc" href="#" title="Telegram">✈️</a>
+        <a class="soc" href="#" title="Twitter/X">𝕏</a>
+        <a class="soc" href="#" title="Instagram">📸</a>
+        <a class="soc" href="#" title="LinkedIn">in</a>
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul class="footer-links">
+        <li><a href="https://app.deltabuddy.com">Launch App</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Roadmap</a></li>
+      </ul>
+    </div>
+
+    <!-- Resources -->
+    <div class="footer-col">
+      <h4>Learn</h4>
+      <ul class="footer-links">
+        <li><a href="#">What is PCR?</a></li>
+        <li><a href="#">Understanding GEX</a></li>
+        <li><a href="#">Market Regimes</a></li>
+        <li><a href="#">FII vs DII</a></li>
+        <li><a href="#">Options Greeks</a></li>
+      </ul>
+    </div>
+
+    <!-- Company -->
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul class="footer-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="mailto:contact@deltabuddy.com">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
   </div>
-  <div class="footer-links">
-    <a href="https://app.deltabuddy.com">App</a>
-    <a href="/privacy.html">Privacy</a>
-    <a href="/terms.html">Terms</a>
-    <a href="/refund.html">Refund Policy</a>
-    <a href="/cdn-cgi/l/email-protection#36454346465944427652535a4257544352524f1855595b">Contact</a>
+
+  <div class="footer-bottom">
+    <p>© 2025–2026 DeltaBuddy. All rights reserved. Made in India 🇮🇳</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Refund Policy</a>
+    </div>
   </div>
-  <div class="disclaimer">
-    ⚠️ DeltaBuddy is a market data analytics tool. It does not provide investment advice. All information is for educational purposes only. Options trading involves significant risk of loss. Past performance does not guarantee future results. Not SEBI registered. Please consult a qualified financial advisor before trading.
+
+  <div class="footer-disclaimer">
+    ⚠️ <strong>Disclaimer:</strong> DeltaBuddy is an educational and analytical tool only. Nothing on this platform constitutes financial advice, investment advice, or a recommendation to buy or sell any security. Options trading involves substantial risk of loss. Past performance is not indicative of future results. Please consult a SEBI-registered investment advisor before trading. DeltaBuddy is not responsible for any trading losses incurred by users.
   </div>
 </footer>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-// Animate numbers on scroll
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('fade-up');
-    }
-  });
-}, { threshold: 0.1 });
-document.querySelectorAll('.feature-card,.stat,.step,.testi,.gex-level').forEach(el => observer.observe(el));
-
-// Animate stat numbers
-function animateNum(el, target, prefix='', suffix='') {
-  let start = 0;
-  const dur = 1500;
-  const step = (ts) => {
-    if (!start) start = ts;
-    const p = Math.min((ts - start) / dur, 1);
-    const ease = 1 - Math.pow(1 - p, 3);
-    el.innerHTML = `<span>${prefix}${Math.round(ease * target)}${suffix}</span>`;
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-const statsObserver = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      const nums = e.target.querySelectorAll('.stat-num');
-      const targets = [15, 200, 5, 90];
-      const suffixes = ['+', '+
+</body>
+</html>
